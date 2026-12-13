@@ -1,0 +1,33 @@
+# Code checks for the upstream project: on pull requests, and on pushes to the
+# project's own main branch (every fork syncs from it, so it must stay green).
+# Forks never need this: the job is skipped there, so an owner's upload never runs it.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: github.repository == 'antekonjevic/bring-your-own-menu' || github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      # Visual snapshots are platform-specific and are checked locally (see docs/extending.md).
+      - run: npx playwright test --project build --project guest --project editor
+        env:
+          CI: '1'

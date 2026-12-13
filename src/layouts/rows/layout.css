@@ -1,0 +1,17 @@
+/* rows: text on one side, a small square photo on the other. */
+.items--rows .item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--row-photo);
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--c-line);
+  --row-photo: 5.75rem;
+}
+.items--rows .item:last-child { border-bottom: 0; }
+[data-missing-photo='none'] .items--rows .item[data-photo='no'] { grid-template-columns: minmax(0, 1fr); }
+.items--rows .photo { width: var(--row-photo); aspect-ratio: 1; }
+.items--rows .prices { margin-top: var(--space-2); }
+@media (min-width: 30rem) {
+  .items--rows .item { --row-photo: 7rem; }
+}

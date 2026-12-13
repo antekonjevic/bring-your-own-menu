@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "status": "live",
+    "currency": "EUR",
+    "languages": ["en", "hr", "de"],
+    "defaultLanguage": "en"
+  },
+  "theme": {
+    "preset": "paper",
+    "layout": "list",
+    "fonts": { "heading": "oswald" },
+    "colors": { "accent": "#A0461F" }
+  },
+  "venue": {
+    "name": "The Copper Tap",
+    "tagline": { "en": "Craft beer & late-night snacks", "hr": "Craft pivo i grickalice do kasno", "de": "Craft-Bier & Snacks bis spät" },
+    "info": {
+      "address": "Obala hrvatskog narodnog preporoda 7, Split",
+      "hours": { "en": "Mon–Thu 16–01\nFri–Sun 14–02", "hr": "Pon–Čet 16–01\nPet–Ned 14–02", "de": "Mo–Do 16–01\nFr–So 14–02" },
+      "wifi": { "network": "CopperTap-Guests", "password": "hoppy2026" }
+    }
+  },
+  "sections": [
+    {
+      "id": "draught",
+      "title": { "en": "On draught", "hr": "Točeno pivo", "de": "Vom Fass" },
+      "description": { "en": "Rotating local taps. Ask for a taster.", "hr": "Lokalna piva koja se mijenjaju. Pitajte za kušanje.", "de": "Wechselnde lokale Biere. Fragen Sie nach einer Kostprobe." },
+      "items": [
+        {
+          "id": "pale-ale",
+          "name": "Bura Pale Ale",
+          "description": { "en": "Citrus, pine, dry finish · 5.2%", "hr": "Citrusi, bor, suh završetak · 5,2 %", "de": "Zitrus, Kiefer, trockener Abgang · 5,2 %" },
+          "prices": [{ "label": "0.3 l", "amount": 3.5 }, { "label": "0.5 l", "amount": 5 }],
+          "allergens": ["gluten"],
+          "tags": ["signature"]
+        },
+        {
+          "id": "pilsner",
+          "name": "Old Town Pilsner",
+          "description": { "en": "Crisp and bitter · 4.8%", "hr": "Svjež i gorak · 4,8 %", "de": "Frisch und herb · 4,8 %" },
+          "prices": [{ "label": "0.3 l", "amount": 3 }, { "label": "0.5 l", "amount": 4.5 }],
+          "allergens": ["gluten"]
+        },
+        {
+          "id": "stout",
+          "name": "Midnight Harbour Oatmeal Milk Stout with Vanilla",
+          "description": { "en": "Coffee, chocolate, vanilla · 6.0%", "hr": "Kava, čokolada, vanilija · 6,0 %", "de": "Kaffee, Schokolade, Vanille · 6,0 %" },
+          "prices": [{ "label": "0.3 l", "amount": 4 }, { "label": "0.5 l", "amount": 6 }],
+          "allergens": ["gluten", "milk"],
+          "tags": ["new"]
+        },
+        {
+          "id": "sour",
+          "name": "Sour Cherry Gose",
+          "description": { "en": "Tart cherry, sea salt · 4.2%", "hr": "Višnja, morska sol · 4,2 %", "de": "Sauerkirsche, Meersalz · 4,2 %" },
+          "prices": [{ "label": "0.3 l", "amount": 4 }, { "label": "0.5 l", "amount": 6 }],
+          "allergens": ["gluten"],
+          "available": false
+        }
+      ]
+    },
+    {
+      "id": "wine",
+      "title": { "en": "Wine", "hr": "Vino", "de": "Wein" },
+      "items": [
+        {
+          "id": "posip",
+          "name": "Pošip",
+          "description": { "en": "White, Korčula", "hr": "Bijelo, Korčula", "de": "Weiß, Korčula" },
+          "prices": [{ "label": "0.1 l", "amount": 3.5 }, { "label": "0.75 l", "amount": 24 }],
+          "allergens": ["sulphites"]
+        },
+        {
+          "id": "plavac",
+          "name": "Plavac Mali",
+          "description": { "en": "Red, Pelješac", "hr": "Crno, Pelješac", "de": "Rot, Pelješac" },
+          "prices": [{ "label": "0.1 l", "amount": 4 }, { "label": "0.75 l", "amount": 26 }],
+          "allergens": ["sulphites"]
+        }
+      ]
+    },
+    {
+      "id": "spirits",
+      "title": { "en": "Spirits", "hr": "Žestoka pića", "de": "Spirituosen" },
+      "items": [
+        { "id": "travarica", "name": "Travarica", "description": { "en": "Herbal grape brandy", "hr": "Travarica od lozovače", "de": "Kräuter-Tresterbrand" }, "prices": [{ "label": "0.03 l", "amount": 3 }] },
+        { "id": "maraschino", "name": "Maraschino", "description": { "en": "Zadar cherry liqueur", "hr": "Zadarski liker od višnje maraske", "de": "Kirschlikör aus Zadar" }, "prices": [{ "label": "0.03 l", "amount": 3.5 }] },
+        { "id": "gin-tonic", "name": { "en": "Gin & tonic", "hr": "Gin tonic", "de": "Gin Tonic" }, "prices": [{ "amount": 8.5 }] }
+      ]
+    },
+    {
+      "id": "soft",
+      "title": { "en": "Soft drinks", "hr": "Bezalkoholna pića", "de": "Alkoholfreie Getränke" },
+      "items": [
+        { "id": "lemonade", "name": { "en": "House lemonade", "hr": "Domaća limunada", "de": "Hausgemachte Limonade" }, "prices": [{ "amount": 3.5 }], "tags": ["vegan"] },
+        { "id": "cola", "name": "Cola", "prices": [{ "label": "0.33 l", "amount": 3 }] },
+        { "id": "water", "name": { "en": "Sparkling water", "hr": "Gazirana voda", "de": "Mineralwasser" }, "prices": [{ "label": "0.25 l", "amount": 2.5 }, { "label": "0.75 l", "amount": 4.5 }] }
+      ]
+    },
+    {
+      "id": "snacks",
+      "title": { "en": "Bar snacks", "hr": "Grickalice", "de": "Bar-Snacks" },
+      "description": { "en": "Kitchen open until 23:00", "hr": "Kuhinja radi do 23:00", "de": "Küche bis 23:00 geöffnet" },
+      "items": [
+        { "id": "nachos", "name": "Loaded nachos", "description": { "en": "Cheese, jalapeños, salsa, sour cream", "hr": "Sir, jalapeño, salsa, kiselo vrhnje", "de": "Käse, Jalapeños, Salsa, Sauerrahm" }, "prices": [{ "amount": 8 }], "allergens": ["milk"], "tags": ["vegetarian", "spicy"] },
+        { "id": "pretzel", "name": { "en": "Soft pretzel with beer mustard", "hr": "Pereca s pivskom senfom", "de": "Brezel mit Biersenf" }, "prices": [{ "amount": 4.5 }], "allergens": ["gluten", "mustard"], "tags": ["vegan"] },
+        { "id": "anchovies", "name": { "en": "Marinated anchovies", "hr": "Marinirani inćuni", "de": "Marinierte Sardellen" }, "prices": [{ "amount": 7 }], "allergens": ["fish"] },
+        { "id": "nuts", "name": { "en": "Spiced almonds", "hr": "Začinjeni bademi", "de": "Gewürzmandeln" }, "prices": [{ "amount": 3.5 }], "allergens": ["nuts"], "tags": ["vegan", "gluten-free"] }
+      ]
+    }
+  ],
+  "footer": {
+    "en": "All prices in EUR, VAT included.\nAsk our staff about allergens.\nDemo menu of an imaginary venue.",
+    "hr": "Sve cijene su u EUR s PDV-om.\nZa alergene pitajte osoblje.\nDemo jelovnik izmišljenog lokala.",
+    "de": "Alle Preise in EUR inkl. MwSt.\nFragen Sie unser Personal nach Allergenen.\nDemo-Speisekarte eines erfundenen Lokals."
+  }
+}

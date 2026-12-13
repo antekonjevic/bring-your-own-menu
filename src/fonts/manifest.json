@@ -1,0 +1,74 @@
+{
+  "inter": {
+    "label": "Inter",
+    "character": "Neutral sans",
+    "family": "Inter Variable",
+    "roles": ["heading", "body"],
+    "weight": "100 900",
+    "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "files": { "latin": "inter-latin.woff2", "latin-ext": "inter-latin-ext.woff2" }
+  },
+  "outfit": {
+    "label": "Outfit",
+    "character": "Geometric sans",
+    "family": "Outfit Variable",
+    "roles": ["heading", "body"],
+    "weight": "100 900",
+    "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "files": { "latin": "outfit-latin.woff2", "latin-ext": "outfit-latin-ext.woff2" }
+  },
+  "source-sans": {
+    "label": "Source Sans",
+    "character": "Humanist sans",
+    "family": "Source Sans 3 Variable",
+    "roles": ["heading", "body"],
+    "weight": "200 900",
+    "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "files": { "latin": "source-sans-latin.woff2", "latin-ext": "source-sans-latin-ext.woff2" }
+  },
+  "lora": {
+    "label": "Lora",
+    "character": "Text serif",
+    "family": "Lora Variable",
+    "roles": ["heading", "body"],
+    "weight": "400 700",
+    "fallback": "Georgia, 'Times New Roman', serif",
+    "files": { "latin": "lora-latin.woff2", "latin-ext": "lora-latin-ext.woff2" }
+  },
+  "fraunces": {
+    "label": "Fraunces",
+    "character": "Soft display serif",
+    "family": "Fraunces Variable",
+    "roles": ["heading"],
+    "weight": "100 900",
+    "fallback": "Georgia, 'Times New Roman', serif",
+    "files": { "latin": "fraunces-latin.woff2", "latin-ext": "fraunces-latin-ext.woff2" }
+  },
+  "playfair": {
+    "label": "Playfair",
+    "character": "High-contrast serif",
+    "family": "Playfair Display Variable",
+    "roles": ["heading"],
+    "weight": "400 900",
+    "fallback": "Georgia, 'Times New Roman', serif",
+    "files": { "latin": "playfair-latin.woff2", "latin-ext": "playfair-latin-ext.woff2" }
+  },
+  "oswald": {
+    "label": "Oswald",
+    "character": "Condensed sans",
+    "family": "Oswald Variable",
+    "roles": ["heading"],
+    "weight": "200 700",
+    "fallback": "'Arial Narrow', 'Roboto Condensed', sans-serif",
+    "files": { "latin": "oswald-latin.woff2", "latin-ext": "oswald-latin-ext.woff2" }
+  },
+  "caveat": {
+    "label": "Caveat",
+    "character": "Handwritten",
+    "family": "Caveat Variable",
+    "roles": ["heading"],
+    "weight": "400 700",
+    "fallback": "'Comic Sans MS', cursive",
+    "files": { "latin": "caveat-latin.woff2", "latin-ext": "caveat-latin-ext.woff2" }
+  }
+}

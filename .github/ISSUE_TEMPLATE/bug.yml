@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in the editor, the published menu or the build does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - The editor
+        - The published menu (what guests see)
+        - The Publish menu workflow
+        - The guides
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on iPhone 13, Chrome 131 on Windows…
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to see it
+      description: A link to the site, steps, or a menu.zip that shows the problem (it will be public).

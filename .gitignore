@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.build/
+test-results/
+playwright-report/
+tests/**/__screenshots__/**/*-actual.png
+tests/**/__screenshots__/**/*-diff.png
+.DS_Store
+*.log

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "status": "live",
+    "currency": "EUR",
+    "languages": ["en", "de"],
+    "defaultLanguage": "en"
+  },
+  "theme": {
+    "preset": "fresh",
+    "layout": "cards",
+    "missingPhoto": "placeholder",
+    "unavailable": "sold-out",
+    "currencyDisplay": "symbol"
+  },
+  "venue": {
+    "name": "Studio Verde",
+    "tagline": { "en": "Seasonal plates, natural wine", "de": "Saisonale Teller, Naturwein" },
+    "info": {
+      "address": "Savska cesta 41, Zagreb",
+      "hours": { "en": "Tue–Sat 12–22", "de": "Di–Sa 12–22" },
+      "wifi": { "network": "studio-verde" }
+    }
+  },
+  "sections": [
+    {
+      "id": "plates",
+      "title": { "en": "Plates", "de": "Teller" },
+      "description": { "en": "Made for sharing. Two or three per person.", "de": "Zum Teilen. Zwei bis drei pro Person." },
+      "items": [
+        {
+          "id": "burrata",
+          "name": "Burrata",
+          "description": { "en": "Heirloom tomatoes, basil oil, sourdough crumbs", "de": "Alte Tomatensorten, Basilikumöl, Sauerteigbrösel" },
+          "photo": "assets/items/burrata.webp",
+          "prices": [{ "amount": 12 }],
+          "allergens": ["milk", "gluten"],
+          "tags": ["vegetarian"]
+        },
+        {
+          "id": "beetroot",
+          "name": { "en": "Roasted beetroot", "de": "Geröstete Rote Bete" },
+          "description": { "en": "Whipped tahini, hazelnut dukkah, dill", "de": "Aufgeschlagenes Tahini, Haselnuss-Dukkah, Dill" },
+          "photo": "assets/items/beetroot.webp",
+          "prices": [{ "amount": 10 }],
+          "allergens": ["sesame", "nuts"],
+          "tags": ["vegan", "gluten-free"]
+        },
+        {
+          "id": "tartare",
+          "name": { "en": "Tuna tartare", "de": "Thunfischtatar" },
+          "description": { "en": "Cucumber, wasabi, crispy rice", "de": "Gurke, Wasabi, knuspriger Reis" },
+          "photo": "assets/items/tartare.webp",
+          "prices": [{ "amount": 16 }],
+          "allergens": ["fish", "soy", "mustard"],
+          "tags": ["new", "spicy"]
+        },
+        {
+          "id": "gnocchi",
+          "name": { "en": "Brown butter gnocchi", "de": "Gnocchi in brauner Butter" },
+          "description": { "en": "Sage, pumpkin, aged Paški sir", "de": "Salbei, Kürbis, gereifter Paški sir" },
+          "prices": [{ "amount": 14 }],
+          "allergens": ["gluten", "milk", "eggs"],
+          "tags": ["vegetarian"]
+        },
+        {
+          "id": "chicken",
+          "name": { "en": "Charred chicken thigh", "de": "Gegrillter Hähnchenschenkel" },
+          "description": { "en": "Green harissa, yoghurt, flatbread", "de": "Grüne Harissa, Joghurt, Fladenbrot" },
+          "photo": "assets/items/chicken.webp",
+          "prices": [{ "amount": 17 }],
+          "allergens": ["milk", "gluten"],
+          "tags": ["spicy"]
+        },
+        {
+          "id": "mussels",
+          "name": { "en": "Mussels in white wine", "de": "Miesmuscheln in Weißwein" },
+          "photo": "assets/items/mussels.webp",
+          "prices": [{ "amount": 15 }],
+          "allergens": ["molluscs", "sulphites", "celery"],
+          "available": false
+        }
+      ]
+    },
+    {
+      "id": "sweet",
+      "title": { "en": "Something sweet", "de": "Etwas Süßes" },
+      "items": [
+        {
+          "id": "tart",
+          "name": { "en": "Dark chocolate tart", "de": "Zartbitter-Schokoladentarte" },
+          "description": { "en": "Sea salt, crème fraîche", "de": "Meersalz, Crème fraîche" },
+          "photo": "assets/items/tart.webp",
+          "prices": [{ "amount": 8 }],
+          "allergens": ["gluten", "eggs", "milk"]
+        },
+        {
+          "id": "sorbet",
+          "name": { "en": "Lemon & thyme sorbet", "de": "Zitronen-Thymian-Sorbet" },
+          "prices": [{ "amount": 5 }],
+          "tags": ["vegan", "gluten-free"]
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": { "en": "Drinks", "de": "Getränke" },
+      "layout": "list",
+      "items": [
+        { "id": "orange-wine", "name": { "en": "Orange wine, Istria", "de": "Orange Wine, Istrien" }, "prices": [{ "label": { "en": "glass", "de": "Glas" }, "amount": 7 }, { "label": { "en": "bottle", "de": "Flasche" }, "amount": 36 }], "allergens": ["sulphites"] },
+        { "id": "pet-nat", "name": "Pét-nat Rosé", "prices": [{ "label": { "en": "glass", "de": "Glas" }, "amount": 8 }, { "label": { "en": "bottle", "de": "Flasche" }, "amount": 40 }], "allergens": ["sulphites"], "tags": ["new"] },
+        { "id": "kombucha", "name": { "en": "House kombucha", "de": "Hausgemachter Kombucha" }, "prices": [{ "amount": 4.5 }], "tags": ["vegan"] },
+        { "id": "espresso", "name": "Espresso", "prices": [{ "amount": 2 }] }
+      ]
+    }
+  ],
+  "footer": { "en": "Prices include VAT. Please tell us about any allergies.\nDemo menu of an imaginary venue.", "de": "Preise inkl. MwSt. Bitte informieren Sie uns über Allergien.\nDemo-Speisekarte eines erfundenen Lokals." }
+}

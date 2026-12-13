@@ -1,0 +1,9 @@
+{
+  "label": "Paper",
+  "description": "Off-white, dark ink, minimal",
+  "order": 1,
+  "scheme": "light",
+  "colors": { "accent": "#9A4425", "background": "#FAF8F4", "surface": "#FFFFFF", "text": "#1C1B19", "muted": "#5E5A53" },
+  "fonts": { "heading": "inter", "body": "inter" },
+  "corners": "soft"
+}

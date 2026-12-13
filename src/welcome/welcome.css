@@ -1,0 +1,85 @@
+:root {
+  --c-accent: #9a4425;
+  --c-bg: #faf8f4;
+  --c-surface: #ffffff;
+  --c-text: #1c1b19;
+  --c-muted: #5e5a53;
+  --c-line: #e4e0d8;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: 1rem/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.welcome { max-width: 38rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+.welcome__eyebrow {
+  margin: 0;
+  color: var(--c-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h1 { margin: 0.5rem 0 0; font-size: 2rem; line-height: 1.15; letter-spacing: -0.015em; }
+.welcome__lead { margin: 1rem 0 0; color: var(--c-muted); font-size: 1.0625rem; }
+.steps { margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 1rem; }
+.steps li {
+  position: relative;
+  padding: 1rem 1rem 1rem 3.25rem;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+code { font-size: 0.9em; background: #f0ece4; padding: 0.05em 0.3em; border-radius: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2rem 0 0; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 8px;
+  background: var(--c-accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button--quiet { background: transparent; color: var(--c-text); box-shadow: inset 0 0 0 1px var(--c-line); }
+.demos { margin-top: 3rem; }
+.demos h2 { font-size: 1.125rem; margin: 0 0 0.75rem; }
+.demos ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.demos a {
+  display: block;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: inherit;
+  text-decoration: none;
+}
+.demos a:hover { border-color: var(--c-accent); }
+.demos__title { display: block; font-weight: 600; }
+.demos__desc { display: block; color: var(--c-muted); font-size: 0.9375rem; }
+.demos__note { margin: 0.25rem 0 0; color: var(--c-muted); font-size: 0.9375rem; }
+.welcome__foot { margin-top: 3rem; color: var(--c-muted); font-size: 0.875rem; }
+.welcome__foot a { color: inherit; }

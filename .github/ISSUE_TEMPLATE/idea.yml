@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest an improvement.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: The project only shows a menu (no ordering, payments, accounts or tracking); see [Scope and architecture](https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/architecture.md). Ideas outside it are welcome for discussion.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would it make easier, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea

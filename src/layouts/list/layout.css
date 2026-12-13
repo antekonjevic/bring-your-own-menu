@@ -1,0 +1,13 @@
+/* list: name and price on one line, description below. No photos. */
+.items--list .item {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.items--list .item:last-child { border-bottom: 0; }
+.items--list .item__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+.items--list .item__name { flex: 1 1 auto; min-width: 0; }
+.items--list .prices { flex: 0 1 auto; max-width: 62%; justify-content: flex-end; text-align: end; }

@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "status": "live",
+    "currency": "EUR",
+    "languages": ["hr", "en", "de", "it"],
+    "defaultLanguage": "hr"
+  },
+  "theme": {
+    "preset": "bistro",
+    "layout": "rows",
+    "missingPhoto": "none",
+    "unavailable": "sold-out"
+  },
+  "venue": {
+    "name": "Konoba Mala",
+    "tagline": { "hr": "Domaća dalmatinska kuhinja od 1987.", "en": "Home-style Dalmatian cooking since 1987", "de": "Dalmatinische Hausmannskost seit 1987", "it": "Cucina dalmata casalinga dal 1987" },
+    "logo": "assets/logo.svg",
+    "info": {
+      "address": "Ulica Petra Hektorovića 3, Stari Grad, Hvar",
+      "hours": { "hr": "Svaki dan 12–23", "en": "Daily 12–23", "de": "Täglich 12–23", "it": "Tutti i giorni 12–23" },
+      "phone": "+385 21 000 000"
+    }
+  },
+  "sections": [
+    {
+      "id": "predjela",
+      "title": { "hr": "Predjela", "en": "Starters", "de": "Vorspeisen", "it": "Antipasti" },
+      "items": [
+        {
+          "id": "prsut-sir",
+          "name": { "hr": "Dalmatinski pršut i paški sir", "en": "Dalmatian prosciutto and Pag cheese", "de": "Dalmatinischer Rohschinken und Pager Käse", "it": "Prosciutto dalmata e formaggio di Pago" },
+          "description": { "hr": "Masline, domaći kruh", "en": "Olives, homemade bread", "de": "Oliven, hausgemachtes Brot", "it": "Olive, pane fatto in casa" },
+          "photo": "assets/items/prsut-sir.webp",
+          "prices": [{ "amount": 14 }],
+          "allergens": ["milk", "gluten"],
+          "tags": ["signature"]
+        },
+        {
+          "id": "salata-hobotnica",
+          "name": { "hr": "Salata od hobotnice", "en": "Octopus salad", "de": "Oktopussalat", "it": "Insalata di polpo" },
+          "description": { "hr": "Krumpir, kapari, crveni luk, maslinovo ulje", "en": "Potato, capers, red onion, olive oil", "de": "Kartoffeln, Kapern, rote Zwiebel, Olivenöl" },
+          "photo": "assets/items/salata-hobotnica.webp",
+          "prices": [{ "amount": 15 }],
+          "allergens": ["molluscs"],
+          "tags": ["gluten-free"]
+        },
+        {
+          "id": "juha",
+          "name": { "hr": "Riblja juha", "en": "Fish soup", "de": "Fischsuppe", "it": "Zuppa di pesce" },
+          "prices": [{ "amount": 7 }],
+          "allergens": ["fish", "celery"]
+        }
+      ]
+    },
+    {
+      "id": "glavna",
+      "title": { "hr": "Glavna jela", "en": "Main courses", "de": "Hauptgerichte", "it": "Secondi" },
+      "description": { "hr": "Uz sva jela poslužujemo blitvu s krumpirom.", "en": "All mains come with Swiss chard and potatoes.", "de": "Alle Hauptgerichte mit Mangold und Kartoffeln.", "it": "Tutti i secondi sono serviti con bietola e patate." },
+      "items": [
+        {
+          "id": "peka",
+          "name": { "hr": "Janjetina ispod peke", "en": "Lamb under the bell", "de": "Lamm unter der Glocke", "it": "Agnello sotto la campana" },
+          "description": { "hr": "Za dvije osobe. Naručiti dan ranije.", "en": "For two. Order a day ahead.", "de": "Für zwei Personen. Bitte einen Tag vorher bestellen.", "it": "Per due persone. Da ordinare il giorno prima." },
+          "photo": "assets/items/peka.webp",
+          "prices": [{ "label": { "hr": "za 2 osobe", "en": "for 2", "de": "für 2", "it": "per 2" }, "amount": 58 }],
+          "tags": ["signature"]
+        },
+        {
+          "id": "pasticada",
+          "name": { "hr": "Dalmatinska pašticada s domaćim njokima", "en": "Dalmatian pašticada with homemade gnocchi", "de": "Dalmatinische Pašticada mit hausgemachten Gnocchi", "it": "Pašticada dalmata con gnocchi fatti in casa" },
+          "description": { "hr": "Junetina pirjana u vinu i suhim šljivama šest sati", "en": "Beef braised for six hours in wine and prunes", "de": "Sechs Stunden in Wein und Dörrpflaumen geschmortes Rind", "it": "Manzo brasato per sei ore nel vino con prugne secche" },
+          "photo": "assets/items/pasticada.webp",
+          "prices": [{ "amount": 22 }],
+          "allergens": ["gluten", "eggs", "celery", "sulphites"]
+        },
+        {
+          "id": "brodet",
+          "name": { "hr": "Brodet s palentom", "en": "Fish stew with polenta", "de": "Fischeintopf mit Polenta", "it": "Brodetto con polenta" },
+          "prices": [{ "amount": 21 }],
+          "allergens": ["fish", "crustaceans"],
+          "available": false
+        },
+        {
+          "id": "riba",
+          "name": { "hr": "Riba dana s gradela", "en": "Catch of the day, grilled", "de": "Fang des Tages vom Grill", "it": "Pescato del giorno alla griglia" },
+          "description": { "hr": "Cijena po kilogramu, pitajte konobara", "en": "Priced per kilo, ask your waiter", "de": "Preis pro Kilo, fragen Sie Ihren Kellner" },
+          "photo": "assets/items/riba.webp",
+          "prices": [{ "label": "1 kg", "amount": 75 }],
+          "allergens": ["fish"],
+          "tags": ["gluten-free"]
+        },
+        {
+          "id": "rizoto",
+          "name": { "hr": "Rižoto od tikvica", "en": "Courgette risotto", "de": "Zucchinirisotto", "it": "Risotto alle zucchine" },
+          "prices": [{ "amount": 16 }],
+          "allergens": ["milk"],
+          "tags": ["vegetarian", "gluten-free"]
+        }
+      ]
+    },
+    {
+      "id": "deserti",
+      "title": { "hr": "Deserti", "en": "Desserts", "de": "Desserts", "it": "Dolci" },
+      "items": [
+        {
+          "id": "rozata",
+          "name": { "hr": "Rožata", "en": "Rožata custard", "de": "Rožata-Pudding", "it": "Rožata" },
+          "description": { "hr": "Dubrovačka krema karamel", "en": "Dubrovnik-style crème caramel", "de": "Karamellpudding nach Dubrovniker Art", "it": "Crème caramel alla raguseo" },
+          "photo": "assets/items/rozata.webp",
+          "prices": [{ "amount": 6 }],
+          "allergens": ["eggs", "milk"]
+        },
+        {
+          "id": "smokvenjak",
+          "name": "Smokvenjak",
+          "description": { "hr": "Kolač od suhih smokava i oraha", "en": "Dried fig and walnut cake", "de": "Kuchen aus getrockneten Feigen und Walnüssen" },
+          "prices": [{ "amount": 5 }],
+          "allergens": ["nuts"],
+          "tags": ["vegan"]
+        }
+      ]
+    },
+    {
+      "id": "vina",
+      "title": { "hr": "Vina", "en": "Wines", "de": "Weine", "it": "Vini" },
+      "layout": "list",
+      "items": [
+        { "id": "bogdanusa", "name": "Bogdanuša", "description": { "hr": "Bijelo, Hvar", "en": "White, Hvar", "de": "Weiß, Hvar", "it": "Bianco, Lesina" }, "prices": [{ "label": "0,1 l", "amount": 4 }, { "label": "0,75 l", "amount": 28 }], "allergens": ["sulphites"] },
+        { "id": "plavac-mali", "name": "Plavac Mali Ivan Dolac", "description": { "hr": "Crno, Hvar", "en": "Red, Hvar", "de": "Rot, Hvar", "it": "Rosso, Lesina" }, "prices": [{ "label": "0,1 l", "amount": 6 }, { "label": "0,75 l", "amount": 42 }], "allergens": ["sulphites"], "tags": ["signature"] },
+        { "id": "domace", "name": { "hr": "Domaće vino", "en": "House wine", "de": "Hauswein", "it": "Vino della casa" }, "prices": [{ "label": "0,5 l", "amount": 10 }, { "label": "1 l", "amount": 18 }], "allergens": ["sulphites"] }
+      ]
+    }
+  ],
+  "footer": {
+    "hr": "Cijene su u eurima s uključenim PDV-om. Informacije o alergenima dostupne su na upit.\nDemo jelovnik izmišljenog lokala.",
+    "en": "Prices in euro, VAT included. Allergen information is available on request.\nDemo menu of an imaginary venue.",
+    "de": "Preise in Euro inkl. MwSt. Informationen zu Allergenen erhalten Sie auf Anfrage.\nDemo-Speisekarte eines erfundenen Lokals.",
+    "it": "Prezzi in euro, IVA inclusa. Informazioni sugli allergeni disponibili su richiesta.\nMenu dimostrativo di un locale immaginario."
+  }
+}

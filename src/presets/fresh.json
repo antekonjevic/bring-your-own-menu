@@ -1,0 +1,9 @@
+{
+  "label": "Fresh",
+  "description": "White, green accent, airy",
+  "order": 3,
+  "scheme": "light",
+  "colors": { "accent": "#1C7547", "background": "#FFFFFF", "surface": "#F2F7F3", "text": "#14211A", "muted": "#4F5E57" },
+  "fonts": { "heading": "outfit", "body": "outfit" },
+  "corners": "round"
+}

@@ -1,0 +1,62 @@
+# Builds the site from the newest bundle in menu/ and deploys it to GitHub Pages.
+# It runs only when started by hand (Actions → Publish menu → Run workflow), so
+# the owner decides when an uploaded menu.zip, or a Sync fork, goes live.
+# If the bundle has a problem, the run stops before deploying, so the menu that
+# is live stays live. The run's summary says what to fix.
+# docs/setup.md walks owners through this file; tests/unit/workflow.test.ts
+# keeps the two in step.
+name: Publish menu
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer upload waits for the running one to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check and build the menu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - name: Read the Pages settings
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Check the menu and build the site
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Put the site live
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

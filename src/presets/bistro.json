@@ -1,0 +1,9 @@
+{
+  "label": "Bistro",
+  "description": "Cream, deep red accent",
+  "order": 2,
+  "scheme": "light",
+  "colors": { "accent": "#8E1F2C", "background": "#F6EFE3", "surface": "#FFFAF2", "text": "#2A1D17", "muted": "#66554A" },
+  "fonts": { "heading": "fraunces", "body": "source-sans" },
+  "corners": "sharp"
+}

@@ -1,0 +1,9 @@
+{
+  "label": "Midnight",
+  "description": "Near-black, warm light text, gold accent",
+  "order": 4,
+  "scheme": "dark",
+  "colors": { "accent": "#D4AF6A", "background": "#121214", "surface": "#1D1D21", "text": "#F2EBDD", "muted": "#B0A898" },
+  "fonts": { "heading": "playfair", "body": "inter" },
+  "corners": "soft"
+}

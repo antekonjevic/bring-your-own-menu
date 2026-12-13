@@ -1,0 +1,43 @@
+name: Help with setup
+description: Stuck while setting up or updating your menu? Ask here.
+title: "Help: "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry you are stuck. Have a quick look at [Troubleshooting](https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/troubleshooting.md) first: the most common problems are there.
+
+        **Everything you write here is public.** Do not include passwords.
+  - type: input
+    id: site
+    attributes:
+      label: Your fork or site address
+      placeholder: https://github.com/your-user-name/bar-luna or https://your-user-name.github.io/bar-luna/
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step of the setup guide are you on?
+      options:
+        - 1. Build your menu
+        - 2. Export menu.zip
+        - 3. Fork the project
+        - 4. Upload menu.zip to your fork
+        - 5. Turn on GitHub Pages
+        - 6. Run the Publish menu workflow
+        - 7. Check your site
+        - 8. Use your own domain
+        - 9. Print the QR code
+        - Changing the menu later
+        - Sync fork (upgrading)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. If a Publish menu run has a red cross, paste or attach a screenshot of its summary.
+    validations:
+      required: true
