@@ -1,9 +1,11 @@
-// Older menu.json → current schemaVersion (newer code always reads bundles
+// Older menu.json → current schemaVersion (newer code always reads menus
 // made by older code; see docs/architecture.md).
 //
 // To change the format: bump CURRENT_SCHEMA_VERSION, update schema.ts, and add
 // a step here that turns a version N document into version N+1. Steps run in
 // order, so a version 1 menu goes through every step up to the current one.
+
+import { PROJECT_SITE } from './project';
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -31,8 +33,8 @@ export function migrate(input: unknown): MigrateResult {
     return {
       ok: false,
       message:
-        `This menu was made with a newer version of Bring Your Own Menu (format ${version}) than this site runs (format ${CURRENT_SCHEMA_VERSION}). ` +
-        'Click "Sync fork" on your repository\'s GitHub page to update the site, then upload the menu again.',
+        `This menu was made with a newer version of Bring Your Own Menu (format ${version}) than this editor (format ${CURRENT_SCHEMA_VERSION}). ` +
+        `Open it in the editor on the project's site, which is always the newest: ${PROJECT_SITE}edit/`,
     };
   }
   let current = doc;

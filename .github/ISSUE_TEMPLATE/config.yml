@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Set up your own menu (step-by-step guide)
     url: https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/setup.md
-    about: Building, exporting, forking, uploading and running Publish menu, from start to finish.
+    about: Building your menu, exporting it as a website and putting it online, from start to finish.
   - name: Troubleshooting
     url: https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/troubleshooting.md
-    about: Fixes for the most common problems, such as a red cross in the Actions tab.
+    about: Fixes for the most common problems, such as a menu that does not show after uploading.

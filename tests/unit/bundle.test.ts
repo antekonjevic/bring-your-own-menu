@@ -1,30 +1,30 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { BundleError, peekExportedAt, readBundle, writeBundle } from '../../src/core/bundle';
+import { BundleError, readBundle, writeZip } from '../../src/core/bundle';
 import { validateMenu } from '../../src/core/validate';
-import { example, minimal } from './helpers';
+import { renderMenuSite } from '../../src/site/render';
+import { bundleZip, example, loadFont, minimal } from './helpers';
 
 const json = (v: unknown) => strToU8(JSON.stringify(v));
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
+const fails = (entries: Record<string, Uint8Array>, message: RegExp) =>
+  expect(() => readBundle(zipSync(entries))).toThrowError(message);
+
 describe('bundles', () => {
   it('round-trips a menu with its photos', () => {
     const { menu, files } = example('konoba');
-    const zip = writeBundle(menu, files);
-    const back = readBundle(zip);
+    const back = readBundle(bundleZip(menu, files));
     expect(back.menu).toEqual(menu);
     expect([...back.files.keys()].sort()).toEqual([...files.keys()].sort());
     expect(validateMenu(back.menu, new Set(back.files.keys())).ok).toBe(true);
   });
 
-  const fails = (entries: Record<string, Uint8Array>, message: RegExp) =>
-    expect(() => readBundle(zipSync(entries))).toThrowError(message);
-
   it('refuses paths that point outside the bundle', () => {
     fails({ 'menu.json': json(minimal()), 'assets/../../evil.png': PNG }, /outside the bundle/);
   });
   it('refuses files that are not images in the assets folder', () => {
-    fails({ 'menu.json': json(minimal()), 'index.html': strToU8('<h1>x</h1>') }, /may only hold menu.json and image files/);
+    fails({ 'menu.json': json(minimal()), 'notes.html': strToU8('<h1>x</h1>') }, /may only hold menu.json and image files/);
     fails({ 'menu.json': json(minimal()), 'assets/run.js': strToU8('alert(1)') }, /may only hold/);
   });
   it('refuses an image whose content does not match its name', () => {
@@ -46,10 +46,31 @@ describe('bundles', () => {
     expect(b.menu).toEqual(minimal());
   });
   it('enforces the size limit', () => {
-    expect(() => readBundle(writeBundle(minimal(), new Map()), { maxBytes: 10 })).toThrowError(/more than the limit/);
+    expect(() => readBundle(bundleZip(minimal()), { maxBytes: 10 })).toThrowError(/more than the limit/);
   });
-  it('reads the export date for choosing the newest bundle', () => {
-    expect(peekExportedAt(writeBundle({ ...minimal(), exportedAt: '2026-12-01T10:00:00Z' }, new Map()))).toBe(Date.parse('2026-12-01T10:00:00Z'));
-    expect(peekExportedAt(writeBundle(minimal(), new Map()))).toBeUndefined();
+});
+
+describe('an exported website', () => {
+  it('opens again as the menu and photos it was made from', async () => {
+    const { menu, files } = example('konoba');
+    const site = await renderMenuSite(menu, files, { loadFont, source: true });
+    expect([...site.files.keys()]).toEqual(expect.arrayContaining(['index.html', 'en/index.html', 'menu.json', 'assets/logo.svg']));
+    const back = readBundle(writeZip(site.files));
+    expect(back.menu).toEqual(menu);
+    expect([...back.files.keys()].sort()).toEqual([...files.keys()].sort());
+  });
+
+  it('opens when it was unzipped and zipped again from its folder', async () => {
+    const site = await renderMenuSite(minimal(), new Map(), { loadFont, source: true });
+    const refolded = new Map([...site.files].map(([path, bytes]) => [`menu-site/${path}`, bytes] as const));
+    expect(readBundle(writeZip(refolded)).menu).toEqual(minimal());
+  });
+
+  it('skips only the generated pages and static files, and still refuses anything else', () => {
+    const page = strToU8('<h1>x</h1>');
+    const ok = readBundle(zipSync({ 'menu.json': json(minimal()), 'index.html': page, 'hr/index.html': page, 'static/menu.1.js': strToU8('x') }));
+    expect(ok.files.size).toBe(0);
+    fails({ 'menu.json': json(minimal()), 'index.html': page, 'extra/run.js': strToU8('alert(1)') }, /may only hold/);
+    fails({ 'menu.json': json(minimal()), 'static/../../evil.js': strToU8('x') }, /outside the bundle/);
   });
 });

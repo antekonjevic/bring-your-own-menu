@@ -1,6 +1,6 @@
 # Code checks for the upstream project: on pull requests, and on pushes to the
-# project's own main branch (every fork syncs from it, so it must stay green).
-# Forks never need this: the job is skipped there, so an owner's upload never runs it.
+# project's own main branch (the editor everyone uses is deployed from it, so it
+# must stay green). On pushes to a fork's main branch the job is skipped.
 name: Checks
 
 on:

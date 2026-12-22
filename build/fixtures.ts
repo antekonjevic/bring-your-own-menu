@@ -1,6 +1,6 @@
 // Renders the visual-test matrix into .build/fixtures/: every layout × preset,
 // plus each setting on one preset, plus edge cases.
-// Run by the Playwright setup; not part of the deploy.
+// Run by the Playwright setup; not part of the site.
 
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,7 +8,8 @@ import { layoutIds, presetIds } from '../src/core/catalog';
 import type { Menu } from '../src/core/schema';
 import { validateMenu, formatProblems } from '../src/core/validate';
 import { loadExamples } from './examples';
-import { renderMenuSite } from './render';
+import { renderMenuSite } from '../src/site/render';
+import { fontLoader, writeSite } from './render';
 
 const ROOT = process.cwd();
 const OUT = join(ROOT, '.build/fixtures');
@@ -74,7 +75,8 @@ await rm(OUT, { recursive: true, force: true });
 for (const c of cases) {
   const result = validateMenu(c.menu, new Set(c.files.keys()));
   if (!result.ok) throw new Error(`Fixture ${c.name} is invalid:\n${formatProblems(result.problems).join('\n')}`);
-  await renderMenuSite(result.menu, c.files, join(OUT, c.name), { repoRoot: ROOT });
+  const site = await renderMenuSite(result.menu, c.files, { loadFont: fontLoader(ROOT) });
+  await writeSite(join(OUT, c.name), site.files);
 }
 await mkdir(OUT, { recursive: true });
 await writeFile(join(OUT, 'index.json'), JSON.stringify(cases.map((c) => c.name)));

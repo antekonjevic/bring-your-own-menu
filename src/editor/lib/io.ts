@@ -1,10 +1,11 @@
-// Export to menu.zip, and the four ways in: a bundle, a menu.json, a CSV,
-// the published menu, or an example.
+// Export to a finished website, and the ways in: an exported zip, a
+// menu.json, a CSV, or an example.
 
-import { BundleError, LIMITS, readBundle, writeBundle } from '../../core/bundle';
+import { BundleError, LIMITS, readBundle, writeZip } from '../../core/bundle';
 import type { Menu } from '../../core/schema';
 import { formatProblems, validateMenu } from '../../core/validate';
 import { allFiles, plain, referencedPaths } from '../draft';
+import { loadFont } from './fonts';
 
 export class ImportProblem extends Error {
   constructor(
@@ -25,15 +26,29 @@ const MIME: Record<string, string> = {
 };
 const mimeOf = (path: string) => MIME[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
 
+/**
+ * The menu as a finished website, zipped: the pages guests open, plus the
+ * menu.json and images the editor reads back when the zip is imported again.
+ */
 export async function buildExport(doc: Menu): Promise<{ bytes: Uint8Array; menu: Menu }> {
-  const menu: Menu = { ...plain(doc), exportedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') };
   const files = allFiles();
-  const out = new Map<string, Uint8Array>();
-  for (const path of referencedPaths(menu)) {
+  const images = new Map<string, Uint8Array>();
+  for (const path of referencedPaths(doc)) {
     const blob = files.get(path);
-    if (blob) out.set(path, new Uint8Array(await blob.arrayBuffer()));
+    if (blob) images.set(path, new Uint8Array(await blob.arrayBuffer()));
   }
-  return { bytes: writeBundle(menu, out), menu };
+  // Checked once more, as nothing after this looks at the menu before guests do.
+  // The checked copy also has its fields in the format's order, whatever order the forms filled them in.
+  const checked = validateMenu(
+    { ...plain(doc), exportedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z') },
+    new Set(images.keys()),
+  );
+  if (!checked.ok) throw new ImportProblem('The menu has problems, so it was not exported.', formatProblems(checked.problems));
+  const menu = checked.menu;
+  // The renderer is only needed here, so it is not part of the editor's first load.
+  const { renderMenuSite } = await import('../../site/render');
+  const site = await renderMenuSite(menu, images, { loadFont, source: true });
+  return { bytes: writeZip(site.files), menu };
 }
 
 export function download(data: Blob | Uint8Array | string, name: string, type = 'application/octet-stream'): void {
@@ -91,23 +106,11 @@ export async function importMenuJson(file: File): Promise<{ doc: Menu; files: Ma
         }
       }
     }
-    if (photos) notes.push(`${photos} photo reference(s) were left out: import the menu.zip instead to keep photos.`);
+    if (photos) notes.push(`${photos} photo reference(s) were left out: import the exported zip file instead to keep photos.`);
   }
   const result = validateMenu(doc);
   if (!result.ok) throw new ImportProblem(`"${file.name}" has problems, so it was not opened.`, formatProblems(result.problems));
   return { doc: result.menu, files: new Map(), notes };
-}
-
-/** The menu this site currently publishes, if any (copied next to the site by the build). */
-export async function fetchPublished(): Promise<{ doc: Menu; files: Map<string, Blob> } | null> {
-  let res: Response;
-  try {
-    res = await fetch('../menu.zip', { cache: 'no-cache' });
-  } catch {
-    return null;
-  }
-  if (!res.ok || !(res.headers.get('content-type') ?? '').includes('zip')) return null;
-  return fromBundleBytes(new Uint8Array(await res.arrayBuffer()), 'The published menu');
 }
 
 // ── Examples ─────────────────────────────────────────────────────────────

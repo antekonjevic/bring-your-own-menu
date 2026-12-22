@@ -1,53 +1,52 @@
 # Troubleshooting
 
-## The Actions run has a red cross
+## The export button is greyed out
 
-Click the run in the **Actions** tab. The summary at the top says what happened.
-
-**"Your menu was not published"**: the uploaded file has a problem. **Your previous menu is still live.** The summary lists each problem and where it is, for example:
+The list above the button says what to fix, and each problem is also shown next to its field, for example:
 
 > Section 2 “Wine” › item 3 “Rosé” › price 1 › amount: should be a number, such as 6.5.
 
-Fix it in the editor (it shows the same problems next to the fields), export again, upload the new file and run **Publish menu** again. Common causes:
+If it says the menu is too large, remove some photos: the whole website can be up to 20 MB.
+
+## A file will not open in the editor
 
 | Message | What to do |
 |---------|------------|
-| "This file is not a zip file" | Upload the `menu.zip` exported from the editor, not a `menu.json` or a spreadsheet |
-| "The bundle has no menu.json" | The file was not made by the editor. Export again |
-| "…was made with a newer version of Bring Your Own Menu…" | You built the menu with a newer editor than your site runs. Click **Sync fork** ([Upgrading](upgrading.md)); the menu publishes with the update |
-| "refers to …, which is not in the bundle" | A photo is missing. Remove and re-add it in the editor, then export again |
+| "This file is not a zip file" | Pick the `menu-site.zip` the editor exported, not a folder or another kind of file |
+| "The zip file has no menu.json" | The file was not exported from the editor, or `menu.json` was removed from it. Use your last export |
+| "…was made with a newer version of Bring Your Own Menu…" | You are using an older copy of the editor. Open the menu in the editor on the project's site, which is always the newest |
+| "refers to …, which is not in the bundle" | A photo is missing from the file. Open your last complete export, or remove and re-add the photo |
 | "is more than the limit" | The file is too large. Remove some photos |
 
-**"Get Pages site failed"** or **"Not Found"** in the *Read the Pages settings* step: Pages is not turned on, or not set to deploy from GitHub Actions. Go to **Settings → Pages → Source** and choose **GitHub Actions**, then run the workflow again (**Actions → Publish menu → Run workflow**).
+A zip file you made yourself from the unzipped website also opens, as long as `menu.json` and the `assets` folder are in it.
 
-**The deploy step fails with "environment protection rules"**: in **Settings → Environments → github-pages**, make sure `main` is allowed to deploy (it is by default).
+## The menu is not showing
 
-## Nothing happens after uploading
+- **The address shows a list of files, a "not found" page or your host's placeholder**: `index.html` is not directly in the folder the address points to. Often the zip was extracted into an extra folder, so the menu ended up at `…/menu/menu-site/`. Move the files up one level, so `index.html`, `static` and `assets` sit directly in the menu's folder.
+- **The text is there, but with no colours, fonts or photos**: only part of the website was uploaded. Upload everything from the zip, including the `static` and `assets` folders, and keep their names.
+- **The logo is missing, the photos are there**: a few hosts do not serve SVG files as images. Replace the logo with a PNG in the editor (**Venue → Logo**), export and upload again.
+- **The other languages show "not found"**: the language folders (`hr`, `de`…) were not uploaded. Upload the whole website again.
+- **The browser warns that the site is not secure**: the host is not serving the address over HTTPS yet. Turn on HTTPS (or the SSL certificate) in your hosting settings; after adding a domain it can take up to a day.
+- **It works on the venue's Wi-Fi but not on mobile data**, or the other way round: your domain's DNS change is still spreading. Wait a few hours and try again.
 
-- **That is expected**: uploading only stores the file. The site changes when you run the workflow: **Actions → Publish menu → Run workflow**.
-- **The Actions tab shows "Workflows aren't being run on this forked repository"**: Actions are off in your fork. Click **I understand my workflows, go ahead and enable them**, then run **Publish menu**.
-- **There is no Run workflow button**: click **Publish menu** in the list on the left first; the button is on the right, above the runs. If you still do not see it, check that you are in your fork (your user name at the top left), not in the original project, and that you are signed in.
-- **The run used the welcome screen, not your menu** (its summary says "No menu published yet"): the file is not in the `menu` folder, or it is not a `.zip`. It must be inside the `menu` folder, next to its README. Delete the misplaced copy, upload it again into `menu` and run the workflow again.
+More about each kind of hosting is in [Putting your menu online](hosting.md).
 
 ## The site still shows the old menu
 
-- Check that you ran **Publish menu** after uploading, and wait for that run to get a green tick (about two minutes).
-- Guests who opened the menu recently may see the old version for up to 10 minutes; GitHub Pages lets browsers keep a copy for that long. Reload the page, or open it in a private window, to check.
-- If the `menu` folder has several files, the site uses the one exported most recently from the editor. The run summary names the file it used.
+- Check that the new files are on the host: their dates in the host's File Manager or deploy list should be today's.
+- Check that you uploaded them into the same folder as before, not next to it.
+- Browsers and hosts keep copies of pages for a while. Reload the page, or open it in a private window, to check. Guests who opened the menu recently may see the old version until their browser's copy expires; how long that is depends on your host.
 
-## The site shows a 404 page
+## The QR code opens the wrong page
 
-- Check the address: it is `https://<your-user-name>.github.io/<repository-name>/` with a slash at the end, and the repository name exactly as it is on GitHub.
-- Make sure at least one **Publish menu** run has succeeded, and that **Settings → Pages → Source** is **GitHub Actions**.
-- With your own domain, see [Custom domain](custom-domain.md#if-it-does-not-work).
+The code holds exactly the address shown under **Export & QR → Address in the code**. Open that address yourself. If it is not your menu, correct **Your menu's address**, download the code again and reprint it. A code that is already printed cannot be changed, which is why the address is worth deciding first: see [Your QR code](qr-code.md).
 
 ## The editor
 
-- **My draft is gone**: drafts live in one browser on one device. A different browser, a private window or clearing browser data starts empty. Use **Open… → The published menu** to continue from what is live, or import your last exported `menu.zip`.
+- **My draft is gone**: drafts live in one browser on one device. A different browser, a private window or clearing browser data starts empty. Use **Open… → Import a file** and pick your last `menu-site.zip` to continue from it. If you no longer have the file, download the menu's folder from your web hosting, zip it and import that.
 - **A photo will not upload**: phones sometimes save photos as HEIC, which some browsers cannot read. Export or share the photo as JPEG and try again.
-- **Export is greyed out**: the list above the button says what to fix. Each problem is also shown next to its field.
 - **"Could not save in this browser"**: the browser refuses to store the draft (common in private windows). Use a normal window, and export before closing.
 
 ## Still stuck?
 
-[Ask for help](https://github.com/antekonjevic/bring-your-own-menu/issues/new/choose) on the project's GitHub page: choose **Help with setup** and fill in the form. Include the address of your site and a screenshot of the failed run's summary. Do not share passwords, and remember that everything you post there is public.
+[Ask for help](https://github.com/antekonjevic/bring-your-own-menu/issues/new/choose) on the project's GitHub page: choose **Help with setup** and fill in the form. Include your menu's address and what you see there. Questions about a hosting account itself (signing in, billing, domains) are best asked of the host's own support. Do not share passwords, and remember that everything you post there is public.

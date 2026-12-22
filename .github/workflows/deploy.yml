@@ -1,29 +1,35 @@
-# Builds the site from the newest bundle in menu/ and deploys it to GitHub Pages.
-# It runs only when started by hand (Actions → Publish menu → Run workflow), so
-# the owner decides when an uploaded menu.zip, or a Sync fork, goes live.
-# If the bundle has a problem, the run stops before deploying, so the menu that
-# is live stays live. The run's summary says what to fix.
-# docs/setup.md walks owners through this file; tests/unit/workflow.test.ts
-# keeps the two in step.
-name: Publish menu
+# Builds this project's own site (the welcome page, the editor and the demo
+# menus) and sends it to the project's web server, which serves it at
+# https://bring-your-own-menu.konjevicante.com/. It runs only when started by
+# hand: Actions → Deploy the project site → Run workflow.
+#
+# No venue's menu is built or hosted here. Owners export their menu from the
+# editor as a finished website and put it on their own hosting (docs/hosting.md).
+#
+# The four DEPLOY_ secrets live in this repository's "production" environment,
+# which only runs on main can use. A fork has none of them, so the job is
+# skipped there.
+name: Deploy the project site
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# One deploy at a time; a newer upload waits for the running one to finish.
+# One deploy at a time; a newer run waits for the running one to finish.
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Check and build the menu
+  deploy:
+    name: Build the site and put it live
+    if: github.repository == 'antekonjevic/bring-your-own-menu' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://bring-your-own-menu.konjevicante.com/
     steps:
       - uses: actions/checkout@v5
 
@@ -37,26 +43,23 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
-      - name: Read the Pages settings
-        id: pages
-        uses: actions/configure-pages@v5
-
-      - name: Check the menu and build the site
+      - name: Build the site
         run: npm run build
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Where the site is served: used for the demos' share links.
+          SITE_URL: https://bring-your-own-menu.konjevicante.com/
 
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist
-
-  deploy:
-    name: Put the site live
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Send the site to the web server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -f dist/index.html
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -C dist -czf - . |
+            ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" deploy

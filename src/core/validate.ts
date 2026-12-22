@@ -1,5 +1,5 @@
 // Validation with messages written for venue owners, not developers.
-// Used by the editor (next to each field) and by the build (in the run summary).
+// Used by the editor (next to each field and on import) and by `npm run render`.
 
 import type { z } from 'zod';
 import { migrate } from './migrate';
@@ -59,6 +59,7 @@ const FIELD_WORDS: Record<string, string> = {
   languages: 'languages',
   currency: 'currency',
   status: 'status',
+  url: 'menu address',
   name: 'name',
   tagline: 'tagline',
   logo: 'logo',
@@ -185,7 +186,7 @@ export function validateMenu(input: unknown, files?: ReadonlySet<string>): Valid
   return { ok: true, menu: result.data, problems: [] };
 }
 
-/** One line per problem, for the build log and for import errors. */
+/** One line per problem, for import errors and the command line. */
 export function formatProblems(problems: Problem[]): string[] {
   return problems.map((p) => (p.path.length ? `${p.where}: ${p.message}.` : p.message));
 }

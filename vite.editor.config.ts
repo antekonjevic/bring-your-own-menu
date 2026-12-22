@@ -11,6 +11,8 @@ export default defineConfig({
   base: './',
   plugins: [vue()],
   server: { fs: { allow: [repo] } },
+  // The renderer is loaded on the first export; found up front, it does not make the dev server reload the page then.
+  optimizeDeps: { include: ['vue/server-renderer'] },
   build: {
     outDir: fileURLToPath(new URL('./.build/editor', import.meta.url)),
     emptyOutDir: true,

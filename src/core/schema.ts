@@ -1,6 +1,6 @@
 // The menu format, defined once.
 // From this one definition come the TypeScript types, the validation used by
-// the editor and the build, and the published JSON Schema.
+// the editor and the renderer, and the published JSON Schema.
 
 import { z } from 'zod';
 import { bodyFontIds, COLOR_ROLES, headingFontIds, layoutIds, presetIds } from './catalog';
@@ -40,6 +40,7 @@ const list = (values: readonly string[]) => values.join(', ');
 
 export const LANGUAGE_CODE = /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/;
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SITE_URL = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?\/(?:[^\s/]+\/)*$/;
 export const ASSET_PATH = /^assets\/(?:[a-z0-9_-]+\/)*[a-z0-9][a-z0-9._-]*\.(?:webp|jpe?g|png|avif|svg)$/i;
 
 const languageCode = z
@@ -123,6 +124,12 @@ export const settingsSchema = z.strictObject({
     .min(1, 'needs at least one language')
     .max(LIMITS.languages, `can have at most ${LIMITS.languages} languages`),
   defaultLanguage: languageCode,
+  /** Where the menu is published, when the owner has typed it: used for the QR code and for share links. */
+  url: z
+    .string()
+    .max(200, 'is too long (at most 200 characters)')
+    .regex(SITE_URL, 'should be a web address ending in a slash, such as "https://menu.your-venue.com/"')
+    .optional(),
 });
 
 export const venueSchema = z.strictObject({

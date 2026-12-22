@@ -14,8 +14,6 @@ export const draft = reactive({
   editLang: 'en',
   /** Bumped whenever the set of files changes. */
   filesVersion: 0,
-  /** Whether this site has a published menu.zip the editor can reopen. */
-  publishedAvailable: false,
 });
 
 const files = new Map<string, Blob>();

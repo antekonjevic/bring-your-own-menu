@@ -1,8 +1,9 @@
-// Where this project lives. Owners build their menu on the project's site and
-// fork the project's repository (docs/setup.md); the guides link here.
+// Where this project lives. Owners build and export their menu in the editor on
+// the project's site; the guides in the repository say how to put it online.
 
 export const PROJECT_REPOSITORY = 'https://github.com/antekonjevic/bring-your-own-menu';
-export const PROJECT_SITE = 'https://antekonjevic.github.io/bring-your-own-menu/';
+export const PROJECT_SITE = 'https://bring-your-own-menu.konjevicante.com/';
 export const SETUP_GUIDE = `${PROJECT_REPOSITORY}/blob/main/docs/setup.md`;
-/** The file name of the deploy workflow, as in .github/workflows/. */
-export const DEPLOY_WORKFLOW = 'deploy.yml';
+export const HOSTING_GUIDE = `${PROJECT_REPOSITORY}/blob/main/docs/hosting.md`;
+/** The name of the zip the editor exports: the finished website. */
+export const EXPORT_NAME = 'menu-site.zip';

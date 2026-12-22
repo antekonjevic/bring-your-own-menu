@@ -2,10 +2,10 @@
 
 ## Build the menu
 
-Open the editor. Before your first publish, use the one on the project's site, <https://antekonjevic.github.io/bring-your-own-menu/edit/> (see [Set up your own menu](setup.md)). Once your menu is live, use the one on your own site: your address followed by `edit/`. Both are the same editor. You can:
+Open the editor on the project's site: <https://bring-your-own-menu.konjevicante.com/edit/> (see [Set up your own menu](setup.md)). You can:
 
 - **Start from scratch**, or from one of the examples, and fill in the forms.
-- **Import a file**: a `menu.zip` you exported before, a `menu.json`, or a spreadsheet saved as CSV (see [Importing a spreadsheet](#importing-a-spreadsheet)).
+- **Import a file**: a `menu-site.zip` you exported before, a `menu.json`, or a spreadsheet saved as CSV (see [Importing a spreadsheet](#importing-a-spreadsheet)).
 
 The editor has five parts:
 
@@ -15,11 +15,11 @@ The editor has five parts:
 | **Sections & items** | The parts of your menu (Starters, Wine…) and the items in them: names, descriptions, prices, photos, allergens and tags. Use the arrows to reorder |
 | **Translations** | Every text next to its translation, one language at a time. Missing translations are highlighted |
 | **Style** | Pick a style and a layout, add your brand colour and fonts, fine-tune details |
-| **Export & QR** | Export the menu file, download the QR code |
+| **Export & QR** | Type your menu's address, export the website, download the QR code |
 
 The preview on the right shows what guests see on a phone. It uses the same design as the published menu.
 
-Your work is saved in this browser automatically. It is not on the internet until you publish it, and it is not on your other devices. Clearing your browser's data deletes the draft, so export when you finish a session: the exported file is a complete backup.
+Your work is saved in this browser automatically. It is not on the internet until you put it online, and it is not on your other devices. Clearing your browser's data deletes the draft, so export when you finish a session: the exported file is a complete backup, and **Open… → Import a file** opens it again.
 
 ### Photos
 
@@ -35,32 +35,29 @@ Guests see a row of language pills at the top of the menu. With more than four l
 
 ## Publish
 
-Publishing is three things: export, upload, run the workflow. (The first time, also do the one-off setup in [Set up your own menu](setup.md): fork the project and turn on GitHub Pages.)
+Publishing is two things: export the website, and put it on your web hosting.
 
-1. In the editor, open **Export & QR** and click **Export menu.zip**. If the button is greyed out, the list above it says what to fix first.
-2. On GitHub, open your fork and click the **menu** folder.
-3. Click **Add file → Upload files**.
-4. Drag `menu.zip` onto the page (or click **choose your files**).
-5. Click **Commit changes**.
-6. Open the **Actions** tab, click **Publish menu** on the left, then **Run workflow** → **Run workflow**.
+1. In the editor, open **Export & QR**. Under **Your menu's address**, check the address guests will use.
+2. Click **Export website**. If the button is greyed out, the list above it says what to fix first. You get `menu-site.zip`.
+3. Upload it to your web hosting. [Putting your menu online](hosting.md) has the steps for the common kinds of hosting.
 
-After about two minutes the run gets a green tick and your menu is live. Uploading alone changes nothing on the site: the menu goes live when you run the workflow. On your own site, the editor's export panel links straight to the upload page and to the workflow.
+The menu is live as soon as the files are on the host. Exporting alone changes nothing for guests: the file is on your computer until you upload it.
 
-If the run gets a **red cross**, the file had a problem. Your previous menu is still live. Click the run to see what to fix, fix it in the editor, export again, upload the new file and run the workflow again.
+The editor checks the menu before it exports, so a menu with a problem (a missing name, a price that is not a number) never reaches your guests: the export button stays greyed out until it is fixed.
 
 ## Update the menu later
 
-1. Open the editor. It opens your published menu (or your unfinished draft, if you have one in this browser: use **Open… → The published menu** to start from what is live).
+1. Open the editor. In the browser you used before, your menu is still there. In another browser or on another device, use **Open… → Import a file** and pick your last `menu-site.zip`.
 2. Make your changes.
-3. Export, upload and run **Publish menu**, exactly as above. Uploading a file called `menu.zip` replaces the old one.
+3. Export and upload, exactly as above, putting the new files in place of the old ones.
 
-If your browser saved the export as `menu (1).zip`, upload it anyway: the site always uses the most recently exported file in the `menu` folder. You can delete older files there whenever you like.
+Your address does not change, so the QR code keeps working. Guests who opened the menu a moment ago may see the old version for a short while; how long depends on your host.
 
-New guests see the change as soon as the run is green. Guests who opened the menu in the last 10 minutes may see the old version until their browser's copy expires.
+Keep the newest `menu-site.zip` somewhere safe. If your browser saved it as `menu-site (1).zip`, that is fine: it is the name of the download, not of your site.
 
 ## Pause the menu
 
-For a seasonal closure, tick **Venue → Status → Pause the menu**, then export, upload and run **Publish menu**. Guests who scan the QR code see "The menu is temporarily unavailable" with your name and details. Untick it and publish again to bring the menu back.
+For a seasonal closure, tick **Venue → Status → Pause the menu**, then export and upload. Guests who scan the QR code see "The menu is temporarily unavailable" with your name and details. Untick it, export and upload again to bring the menu back.
 
 ## Importing a spreadsheet
 
@@ -80,4 +77,4 @@ One file holds one language: the one selected in **Editing** when you import. Sa
 
 ## Everything is public
 
-Your repository is public, and so is everything in the menu file: texts, photos and the Wi-Fi password if you add one. Old versions of the menu stay visible in the repository's history even after you upload a new one. The editor reminds you of this when you export.
+Everything in the exported website can be read by anyone who has its address: texts, photos and the Wi-Fi password if you add one. That includes the file `menu.json`, which holds the same content in the form the editor reads. Put nothing in the menu that you would not print on it.

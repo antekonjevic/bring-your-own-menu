@@ -12,32 +12,26 @@ body:
   - type: input
     id: site
     attributes:
-      label: Your fork or site address
-      placeholder: https://github.com/your-user-name/bar-luna or https://your-user-name.github.io/bar-luna/
-    validations:
-      required: true
+      label: Your menu's address, and where it is hosted
+      description: Leave the address empty if the menu is not online yet.
+      placeholder: https://menu.your-venue.com/, on (name of your web host)
   - type: dropdown
     id: step
     attributes:
       label: Which step of the setup guide are you on?
       options:
         - 1. Build your menu
-        - 2. Export menu.zip
-        - 3. Fork the project
-        - 4. Upload menu.zip to your fork
-        - 5. Turn on GitHub Pages
-        - 6. Run the Publish menu workflow
-        - 7. Check your site
-        - 8. Use your own domain
-        - 9. Print the QR code
+        - 2. Export your website
+        - 3. Put it online
+        - 4. Check your site
+        - 5. Print the QR code
         - Changing the menu later
-        - Sync fork (upgrading)
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
       label: What happened?
-      description: What you did, what you expected, and what you saw instead. If a Publish menu run has a red cross, paste or attach a screenshot of its summary.
+      description: What you did, what you expected, and what you saw instead. A screenshot of the page or of the editor's message helps.
     validations:
       required: true

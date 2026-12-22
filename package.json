@@ -2,9 +2,9 @@
   "name": "bring-your-own-menu",
   "version": "0.1.0",
   "private": true,
-  "description": "A free QR menu website for one bar or restaurant, hosted on GitHub Pages.",
+  "description": "A free QR menu website for one bar or restaurant: built in the browser, exported as a static site, hosted anywhere.",
   "license": "MIT",
-  "homepage": "https://antekonjevic.github.io/bring-your-own-menu/",
+  "homepage": "https://bring-your-own-menu.konjevicante.com/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/antekonjevic/bring-your-own-menu.git"
@@ -21,6 +21,7 @@
     "build": "npm run build:editor && npm run build:tools && node .build/tools/site.js",
     "build:editor": "vite build --config vite.editor.config.ts",
     "build:tools": "vite build --config vite.tools.config.ts",
+    "render": "npm run build:tools && node .build/tools/menu.js",
     "schema": "npm run build:tools && node .build/tools/schema.js",
     "preview": "node scripts/serve.mjs dist",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",

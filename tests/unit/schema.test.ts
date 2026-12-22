@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PROJECT_SITE } from '../../src/core/project';
 import { menuJsonSchema } from '../../src/core/schema';
 import { formatProblems, validateMenu } from '../../src/core/validate';
 import { EXAMPLES, example, minimal } from './helpers';
@@ -59,9 +60,18 @@ describe('menu validation', () => {
     ]);
   });
 
-  it('tells the owner to sync the fork for a menu from a newer version', () => {
+  it("sends a menu from a newer version to the editor on the project's site", () => {
     const [line] = problems((m) => ((m as { schemaVersion: number }).schemaVersion = 99));
-    expect(line).toContain('Sync fork');
+    expect(line).toContain('newer version');
+    expect(line).toContain(`${PROJECT_SITE}edit/`);
+  });
+
+  it("accepts the menu's address, and explains one that is not an address", () => {
+    expect(problems((m) => (m.settings.url = 'https://menu.your-venue.com/'))).toEqual([]);
+    expect(problems((m) => (m.settings.url = 'https://your-venue.com/menu/'))).toEqual([]);
+    expect(problems((m) => (m.settings.url = 'menu.your-venue.com'))).toEqual([
+      'Settings › menu address: should be a web address ending in a slash, such as "https://menu.your-venue.com/".',
+    ]);
   });
 
   it('describes translation problems with the language', () => {

@@ -1,9 +1,9 @@
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
-import { strToU8, zipSync } from 'fflate';
+import { strToU8, unzipSync, zipSync } from 'fflate';
 
 const SITE = 'http://localhost:4310';
 
@@ -39,11 +39,26 @@ async function waitSaved(page: Page) {
   await expect(page.locator('.save-state')).toHaveText('Saved in this browser');
 }
 
-function serve(dir: string, port: number): ChildProcess {
-  return spawn(process.execPath, ['scripts/serve.mjs', dir, String(port)], { stdio: 'ignore' });
+/** Unpacks an exported website into a folder, as an owner (or their host) does before serving it. */
+function unzipTo(zipPath: string, dir: string): string[] {
+  const entries = unzipSync(new Uint8Array(readFileSync(zipPath)));
+  for (const [path, bytes] of Object.entries(entries)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), bytes);
+  }
+  return Object.keys(entries).sort();
 }
 
-test('round trip: edit, export, build, reopen gives back the same menu', async ({ page, browser }) => {
+async function exportSite(page: Page, to: string): Promise<void> {
+  await page.getByRole('button', { name: 'Export & QR' }).click();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export website' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe('menu-site.zip');
+  await download.saveAs(to);
+}
+
+test('round trip: edit, export, host anywhere, reopen gives back the same menu', async ({ page, browser }) => {
   test.setTimeout(120_000);
   await page.goto(`${SITE}/edit/`);
   await page.getByRole('button', { name: /Konoba Mala/ }).click();
@@ -62,30 +77,86 @@ test('round trip: edit, export, build, reopen gives back the same menu', async (
   await item.locator('input[type=file]').setInputFiles('examples/studio/assets/items/tart.webp');
   await expect(item.locator('.image-field__size')).toBeVisible();
   await item.getByLabel('Eggs').check();
+
+  // The owner knows where the menu will live: it goes into the pages and the QR code.
+  await page.getByRole('button', { name: 'Export & QR' }).click();
+  await page.getByLabel("Your menu's address").fill('konoba-mala.example/menu');
   await waitSaved(page);
   const before = await readDraft(page);
 
-  // Export.
-  await page.getByRole('button', { name: 'Export & QR' }).click();
-  await page.locator('.panel').getByRole('button', { name: 'Export menu.zip' }).click();
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('dialog').getByRole('button', { name: 'Export menu.zip' }).click();
-  const download = await downloading;
+  // Export: one zip, which is the finished website.
   const tmp = mkdtempSync(join(tmpdir(), 'byom-rt-'));
-  mkdirSync(join(tmp, 'menu'));
-  await download.saveAs(join(tmp, 'menu', 'menu.zip'));
+  const zipPath = join(tmp, 'menu-site.zip');
+  await exportSite(page, zipPath);
+  const status = page.getByRole('status').filter({ hasText: 'Now put it online' });
+  await expect(status.getByRole('link', { name: 'How to put it online' })).toHaveAttribute(
+    'href',
+    'https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/hosting.md',
+  );
+  const exported = unzipTo(zipPath, join(tmp, 'site'));
+  expect(exported).toEqual(expect.arrayContaining(['index.html', 'en/index.html', 'menu.json', 'assets/logo.svg']));
+  expect(exported.filter((p) => /^static\/menu\.[0-9a-f]+\.(css|js)$/.test(p))).toHaveLength(2);
+  // Nothing of the editor or of this project's site is in it.
+  expect(exported.filter((p) => !/^(index\.html|[a-z]+\/index\.html|menu\.json|static\/|assets\/)/.test(p))).toEqual([]);
 
-  // Build, as the workflow does.
-  execFileSync(process.execPath, ['.build/tools/site.js'], {
-    env: { ...process.env, BYOM_MENU_DIR: join(tmp, 'menu'), BYOM_OUT_DIR: join(tmp, 'site') },
-  });
-  const server = serve(join(tmp, 'site'), 4320);
+  // The same zip rendered from the command line is the same website, file for file.
+  execFileSync(process.execPath, ['.build/tools/menu.js', zipPath, join(tmp, 'cli')]);
+  const tree = (dir: string) =>
+    (readdirSync(dir, { recursive: true, encoding: 'utf8' }) as string[])
+      .filter((p) => statSync(join(dir, p)).isFile())
+      .map((p) => p.split('\\').join('/'))
+      .sort();
+  expect(tree(join(tmp, 'cli'))).toEqual(exported);
+  for (const path of exported) {
+    if (path.endsWith('.html')) continue; // compared in a browser below
+    expect(readFileSync(join(tmp, 'cli', path)).equals(readFileSync(join(tmp, 'site', path))), path).toBe(true);
+  }
+
+  // Host it: any server that serves files will do, here in a folder of the host.
+  const server = spawn(process.execPath, ['scripts/serve.mjs', join(tmp, 'site'), '4320', '/menu/'], { stdio: 'ignore' });
+  const cli = spawn(process.execPath, ['scripts/serve.mjs', join(tmp, 'cli'), '4321', '/menu/'], { stdio: 'ignore' });
   try {
-    await expect.poll(() => fetch('http://localhost:4320/').then((r) => r.status).catch(() => 0)).toBe(200);
-    // A fresh browser opens the published menu in the editor.
+    for (const port of [4320, 4321]) {
+      await expect.poll(() => fetch(`http://localhost:${port}/menu/`).then((r) => r.status).catch(() => 0)).toBe(200);
+    }
     const context = await browser.newContext();
+    const guest = await context.newPage();
+    const failed: string[] = [];
+    const errors: string[] = [];
+    guest.on('response', (r) => void (r.status() >= 400 && failed.push(r.url())));
+    guest.on('console', (m) => void (m.type() === 'error' && errors.push(m.text())));
+    await guest.goto('http://localhost:4320/menu/?lang=hr');
+    await guest.evaluate(() => document.querySelectorAll('img').forEach((img) => (img.loading = 'eager')));
+    await guest.waitForLoadState('networkidle');
+    await expect(guest.locator('.logo')).toHaveAttribute('alt', 'Konoba Mala & Sinovi');
+    await expect(guest.getByRole('heading', { name: 'Fritule' })).toBeVisible();
+    await expect(guest.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://konoba-mala.example/menu/');
+    // Its own Content Security Policy allows everything it loads, and every file is there.
+    expect(failed).toEqual([]);
+    expect(errors).toEqual([]);
+    await guest.getByRole('link', { name: 'English' }).click();
+    await expect(guest).toHaveURL('http://localhost:4320/menu/en/');
+    await expect(guest.locator('html')).toHaveAttribute('lang', 'en');
+
+    // The page the browser exported and the page Node rendered are the same document.
+    const other = await context.newPage();
+    const snapshot = (p: Page) =>
+      p.evaluate(() => ({
+        head: document.head.innerHTML,
+        body: document.body.innerHTML.replace(/<!--[^]*?-->/g, ''),
+      }));
+    for (const path of ['?lang=hr', 'en/']) {
+      await guest.goto(`http://localhost:4320/menu/${path}`);
+      await other.goto(`http://localhost:4321/menu/${path}`);
+      expect(await snapshot(guest), path).toEqual(await snapshot(other));
+    }
+
+    // A fresh browser, with no draft, opens the exported website in the editor again.
     const fresh = await context.newPage();
-    await fresh.goto('http://localhost:4320/edit/');
+    await fresh.goto(`${SITE}/edit/`);
+    const choosing = fresh.waitForEvent('filechooser');
+    await fresh.getByRole('button', { name: /Import a file/ }).click();
+    await (await choosing).setFiles(zipPath);
     await expect(fresh.getByLabel('Venue name')).toHaveValue('Konoba Mala & Sinovi');
     await waitSaved(fresh);
     const after = await readDraft(fresh);
@@ -94,25 +165,31 @@ test('round trip: edit, export, build, reopen gives back the same menu', async (
     const used = (s: Stored) => Object.fromEntries(Object.entries(s.files).filter(([p]) => JSON.stringify(s.doc).includes(p)));
     expect(used(after)).toEqual(used(before));
 
-    // On the owner's own site, the QR code holds this site's address without typing it,
-    // and the export panel no longer sends the owner to the setup guide.
+    // The address came back with the menu, so the QR code is there without typing it again.
     await fresh.getByRole('button', { name: 'Export & QR' }).click();
-    await expect(fresh.getByRole('img', { name: 'QR code for http://localhost:4320/' })).toBeVisible();
-    await fresh.locator('.panel').getByRole('button', { name: 'Export menu.zip' }).click();
-    const again = fresh.waitForEvent('download');
-    await fresh.getByRole('dialog').getByRole('button', { name: 'Export menu.zip' }).click();
-    await again;
-    await expect(fresh.getByRole('link', { name: 'Follow the setup guide' })).toHaveCount(0);
-    await expect(fresh.getByRole('status').filter({ hasText: 'Now publish it' })).toContainText('Run workflow');
-
-    // And guests see it.
-    await fresh.goto('http://localhost:4320/?lang=hr');
-    await expect(fresh.locator('.logo')).toHaveAttribute('alt', 'Konoba Mala & Sinovi');
-    await expect(fresh.getByRole('heading', { name: 'Fritule' })).toBeVisible();
+    await expect(fresh.getByLabel("Your menu's address")).toHaveValue('https://konoba-mala.example/menu/');
+    await expect(fresh.getByRole('img', { name: 'QR code for https://konoba-mala.example/menu/' })).toBeVisible();
     await context.close();
   } finally {
     server.kill();
+    cli.kill();
   }
+});
+
+test('a menu.zip from an older version of the editor still opens', async ({ page }) => {
+  const menu = JSON.parse(readFileSync('examples/konoba/menu.json', 'utf8'));
+  const files: Record<string, Uint8Array> = { 'menu.json': strToU8(JSON.stringify(menu)) };
+  for (const p of ['assets/logo.svg', ...readdirSync('examples/konoba/assets/items').map((f) => `assets/items/${f}`)]) {
+    files[p] = new Uint8Array(readFileSync(join('examples/konoba', p)));
+  }
+  const tmp = mkdtempSync(join(tmpdir(), 'byom-old-'));
+  writeFileSync(join(tmp, 'menu.zip'), zipSync(files));
+  await page.goto(`${SITE}/edit/`);
+  const choosing = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /Import a file/ }).click();
+  await (await choosing).setFiles(join(tmp, 'menu.zip'));
+  await expect(page.getByLabel('Venue name')).toHaveValue('Konoba Mala');
+  await expect(page.frameLocator('iframe[title^="Preview"]').locator('.menu h1 img')).toBeVisible();
 });
 
 test('a draft survives closing and reopening the browser', async ({ page }) => {
@@ -164,12 +241,8 @@ test('a large menu (100 items, 50 photos) stays responsive and exports under the
   await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Big Kitchen Two');
   expect(Date.now() - start).toBeLessThan(1500);
 
-  await page.getByRole('button', { name: 'Export & QR' }).click();
-  await page.locator('.panel').getByRole('button', { name: 'Export menu.zip' }).click();
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('dialog').getByRole('button', { name: 'Export menu.zip' }).click();
-  const out = join(tmp, 'menu.zip');
-  await (await downloading).saveAs(out);
+  const out = join(tmp, 'menu-site.zip');
+  await exportSite(page, out);
   expect(statSync(out).size).toBeLessThan(20 * 1024 * 1024);
 });
 
@@ -194,7 +267,7 @@ test('imports explain what is wrong instead of loading a broken menu', async ({ 
   await expect(page.getByRole('heading', { name: 'Build your menu' })).toBeVisible();
 });
 
-test('the preview renders the same markup and styles as the deployed page', async ({ page, context }) => {
+test('the preview renders the same markup and styles as the exported page', async ({ page, context }) => {
   const menu = JSON.parse(readFileSync('examples/konoba/menu.json', 'utf8'));
   const assets: Record<string, string> = {};
   for (const p of ['assets/logo.svg', ...readdirSync('examples/konoba/assets/items').map((f) => `assets/items/${f}`)]) {
@@ -240,12 +313,12 @@ test('the QR code is offered as SVG and PNG for a typed domain', async ({ page }
   expect((await downloading).suggestedFilename()).toBe('menu-qr.svg');
 });
 
-
-test('on the project site, the owner types their address and gets links to their own fork', async ({ page }) => {
-  // The project site publishes no menu, so the editor cannot know the owner's address.
+test('the owner types the address: no QR code before it, and it never points at this project', async ({ page }) => {
+  // The editor cannot know where the owner will host the menu.
   await page.goto(`${SITE}/edit/`);
   await page.getByRole('button', { name: /The Copper Tap/ }).click();
   await page.getByRole('button', { name: 'Export & QR' }).click();
+  await expect(page.getByLabel("Your menu's address")).toHaveValue('');
   await expect(page.locator('.qr')).toHaveCount(0);
   await expect(page.getByText("Type your menu's address above to get its QR code.")).toBeVisible();
 
@@ -254,35 +327,14 @@ test('on the project site, the owner types their address and gets links to their
   await expect(page.getByLabel("Your menu's address")).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('.qr')).toHaveCount(0);
 
-  await page.getByLabel("Your menu's address").fill('https://Bar-Luna-Owner.github.io/bar-luna/');
+  await page.getByLabel("Your menu's address").fill('https://Bar-Luna.example/menu/');
   await expect(page.getByText('This is not a web address.')).toHaveCount(0);
   // A valid address is not marked as an error (the CSS paints any aria-invalid red).
   await expect(page.getByLabel("Your menu's address")).not.toHaveAttribute('aria-invalid');
-  await expect(page.getByRole('img', { name: 'QR code for https://bar-luna-owner.github.io/bar-luna/' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'QR code for https://bar-luna.example/menu/' })).toBeVisible();
 
-  await page.locator('.panel').getByRole('button', { name: 'Export menu.zip' }).click();
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('dialog').getByRole('button', { name: 'Export menu.zip' }).click();
-  expect((await downloading).suggestedFilename()).toBe('menu.zip');
-
-  const done = page.getByRole('status').filter({ hasText: 'Now publish it' });
-  await expect(done.getByRole('link', { name: 'Follow the setup guide' })).toHaveAttribute(
-    'href',
-    'https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/setup.md',
-  );
-  await expect(done.getByRole('link', { name: 'Open the upload page' })).toHaveAttribute(
-    'href',
-    'https://github.com/bar-luna-owner/bar-luna/upload/main/menu',
-  );
-  await expect(done.getByRole('link', { name: 'Open the workflow' })).toHaveAttribute(
-    'href',
-    'https://github.com/bar-luna-owner/bar-luna/actions/workflows/deploy.yml',
-  );
-  await expect(done.getByRole('link', { name: 'https://bar-luna-owner.github.io/bar-luna/' })).toBeVisible();
-
-  // A custom domain gives the QR code, but no repository to link to.
-  await page.getByLabel("Your menu's address").fill('menu.your-venue.com');
-  await expect(page.getByRole('img', { name: 'QR code for https://menu.your-venue.com/' })).toBeVisible();
-  await expect(done.getByRole('link', { name: 'Open the upload page' })).toHaveCount(0);
-  await expect(done).toContainText("Type your site's address");
+  // Half-typed or cleared, the address leaves the menu again instead of blocking the export.
+  await page.getByLabel("Your menu's address").fill('');
+  await expect(page.locator('.qr')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Export website' })).toBeEnabled();
 });

@@ -77,7 +77,7 @@ const currencyIsCustom = computed(() => !CURRENCIES.includes(doc.value.settings.
         <TextField v-if="info.wifi" v-model="wifiPassword" label="Wi-Fi password" path="venue.info.wifi.password" />
       </div>
       <p v-if="info.wifi" class="notice notice--warn">
-        The Wi-Fi password will be public: it is shown on the menu and stored in your public repository on GitHub.
+        The Wi-Fi password will be public: anyone who opens your menu's address can read it, not only guests at a table.
       </p>
     </section>
 

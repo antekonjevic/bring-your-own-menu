@@ -12,7 +12,7 @@ export default defineConfig({
     target: 'node22',
     minify: false,
     rollupOptions: {
-      input: { site: 'build/site.ts', schema: 'build/schema.ts', fixtures: 'build/fixtures.ts' },
+      input: { site: 'build/site.ts', menu: 'build/menu.ts', schema: 'build/schema.ts', fixtures: 'build/fixtures.ts' },
       output: { format: 'es', entryFileNames: '[name].js' },
     },
   },

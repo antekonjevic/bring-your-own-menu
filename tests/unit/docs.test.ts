@@ -1,18 +1,17 @@
 // The owner guides are the product for anyone who is not a developer: a broken
 // link or a renamed button in them strands an owner halfway through setup.
-// These checks keep the guides working and in step with the editor and the
-// deploy workflow.
+// These checks keep the guides working and in step with the editor, and keep
+// them from sending owners back to the old way of publishing (a fork on GitHub Pages).
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PROJECT_REPOSITORY, PROJECT_SITE, SETUP_GUIDE } from '../../src/core/project';
+import { EXPORT_NAME, HOSTING_GUIDE, PROJECT_REPOSITORY, PROJECT_SITE, SETUP_GUIDE } from '../../src/core/project';
 import { ROOT } from './helpers';
 
 const GUIDES = [
   'README.md',
   'CONTRIBUTING.md',
   'SECURITY.md',
-  'menu/README.md',
   ...readdirSync(join(ROOT, 'docs'))
     .filter((f) => f.endsWith('.md'))
     .map((f) => `docs/${f}`),
@@ -80,39 +79,44 @@ describe('the guides', () => {
     expect(broken).toEqual([]);
   });
 
-  it('point owners at the project, its site and its editor', () => {
-    const setup = read('docs/setup.md');
-    expect(setup).toContain(`${PROJECT_SITE}edit/`);
-    expect(setup).toContain(PROJECT_REPOSITORY);
+  it('point owners at the editor on the project site, and the editor points back at guides that exist', () => {
+    expect(read('docs/setup.md')).toContain(`${PROJECT_SITE}edit/`);
     expect(read('README.md')).toContain(`${PROJECT_SITE}edit/`);
-    expect(repositoryPath(SETUP_GUIDE)).toBe('docs/setup.md');
+    for (const guide of [SETUP_GUIDE, HOSTING_GUIDE]) {
+      const path = repositoryPath(guide);
+      expect(path && existsSync(join(ROOT, path)), guide).toBe(true);
+    }
+  });
+
+  it('name the exported file as the editor does', () => {
+    for (const file of ['README.md', 'docs/setup.md', 'docs/hosting.md', 'docs/publishing.md']) {
+      expect(read(file), file).toContain(`\`${EXPORT_NAME}\``);
+    }
+    expect(read('src/welcome/Welcome.vue')).toContain(EXPORT_NAME);
   });
 });
 
 describe('the setup guide', () => {
   const headings = [...prose('docs/setup.md').matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
 
-  it('walks through the owner flow in order: build, export, fork, upload, Pages, run, check, domain, QR', () => {
+  it('walks through the owner flow in order: build, export, put online, check, QR', () => {
     const flow = [
       /^1\. Build your menu/,
-      /^2\. Export `menu\.zip`/,
-      /^3\. Fork the project/,
-      /^4\. Upload `menu\.zip` to your fork/,
-      /^5\. Turn on GitHub Pages/,
-      /^6\. Run the Publish menu workflow/,
-      /^7\. Check your site/,
-      /^8\. \(Optional\) Use your own domain/,
-      /^9\. Print the QR code/,
+      /^2\. Export your website/,
+      /^3\. Put it online/,
+      /^4\. Check your site/,
+      /^5\. Print the QR code/,
     ];
     const found = flow.map((re) => headings.findIndex((h) => re.test(h)));
     expect(found.every((i) => i >= 0), `headings: ${headings.join(' | ')}`).toBe(true);
     expect(found).toEqual([...found].sort((a, b) => a - b));
+    expect(headings.filter((h) => /^\d\. /.test(h))).toHaveLength(flow.length);
   });
 
   it('has an overview table that links to every step', () => {
     const setupAnchors = anchors('docs/setup.md');
     const table = links('docs/setup.md').filter((l) => l.target.startsWith('#'));
-    for (const re of [/^#1-/, /^#2-/, /^#3-/, /^#4-/, /^#5-/, /^#6-/, /^#7-/, /^#8-/, /^#9-/]) {
+    for (const re of [/^#1-/, /^#2-/, /^#3-/, /^#4-/, /^#5-/]) {
       const link = table.find((l) => re.test(l.target));
       expect(link, `no link to step ${re}`).toBeDefined();
       expect(setupAnchors.has(link!.target.slice(1))).toBe(true);
@@ -128,32 +132,49 @@ describe('the setup guide', () => {
     expect(options).toEqual(steps);
   });
 
-  it('sets Pages to deploy from GitHub Actions, not from a branch', () => {
-    const setup = read('docs/setup.md');
-    expect(setup).toMatch(/\*\*Source\*\*, choose \*\*GitHub Actions\*\*/);
-    expect(setup).toContain('enable them');
+  it('sends owners to the hosting guide for the one step that happens outside the editor', () => {
+    const step = /## 3\. Put it online\n([\s\S]*?)\n## /.exec(read('docs/setup.md'))![1]!;
+    expect(step).toContain('(hosting.md)');
   });
 });
 
-describe('publishing is a manual step everywhere', () => {
-  const workflow = /^name: (.+)$/m.exec(readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8'))![1]!;
+// Hosting a venue's menu on GitHub Pages is against its terms, so nothing an
+// owner reads may lead there: no fork, no workflow, no github.io address.
+describe('owners are never sent to GitHub to host their menu', () => {
+  const OLD_FLOW = /\bforks?\b|Sync fork|Publish menu|Run workflow|Actions tab|github\.io\/[<y]|menu\.zip/i;
+  const OWNER_FACING = [
+    ...OWNER_GUIDES,
+    'src/welcome/Welcome.vue',
+    'src/editor/components/PublishPanel.vue',
+    'src/editor/components/StartScreen.vue',
+    'src/editor/components/VenuePanel.vue',
+    '.github/ISSUE_TEMPLATE/setup-help.yml',
+  ];
 
-  it.each(OWNER_GUIDES.filter((f) => /Upload files/.test(read(f))))(
-    '%s: every upload is followed by running the workflow',
-    (file) => {
-      expect(read(file)).toContain(`**${workflow}**`);
-      expect(read(file)).toContain('Run workflow');
-    },
-  );
-
-  it.each(OWNER_GUIDES)('%s: does not promise that uploading alone rebuilds the site', (file) => {
-    expect(read(file)).not.toMatch(/rebuilds (automatically|with)|on every push|is live a minute or two later/i);
+  it.each(OWNER_FACING)('%s: no fork, workflow or github.io address', (file) => {
+    const hit = OLD_FLOW.exec(read(file));
+    expect(hit?.[0], file).toBeUndefined();
   });
 
-  it('the editor, the build summary and the welcome screen say the same', () => {
-    for (const file of ['src/editor/components/PublishPanel.vue', 'build/site.ts', 'src/welcome/Welcome.vue']) {
-      expect(read(file), file).toContain(workflow);
+  it.each(OWNER_FACING)('%s: GitHub Pages is only ever named as a place not to host a menu', (file) => {
+    for (const line of read(file).split('\n').filter((l) => /GitHub Pages/i.test(l))) {
+      expect(line, file).toMatch(/not allowed/);
     }
+  });
+
+  it('the hosting guide says what any host must do, and why GitHub Pages is not one of them', () => {
+    const hosting = read('docs/hosting.md');
+    expect(hosting).toMatch(/## What the host must do/);
+    expect(hosting).toMatch(/GitHub Pages[^.\n]*not allowed/);
+    expect(hosting).toContain('index.html');
+  });
+
+  it('the repository carries no folder or workflow for building a venue menu', () => {
+    expect(existsSync(join(ROOT, 'menu'))).toBe(false);
+    const deploy = read('.github/workflows/deploy.yml');
+    expect(deploy).toMatch(/^name: Deploy the project site$/m);
+    expect(deploy).not.toMatch(/menu\.zip|Publish menu/);
+    expect(read('build/site.ts')).not.toMatch(/readBundle|MENU_DIR/);
   });
 });
 
@@ -168,11 +189,11 @@ describe('the editor labels the guides quote', () => {
     'Sections & items',
     'Translations',
     'Export & QR',
-    'Export menu.zip',
+    'Export website',
     "Your menu's address",
     'Download SVG (for print)',
     'Download PNG',
-    'The published menu',
+    'Import a file',
     'Download the CSV template',
     'Pause the menu',
     'Add photo',

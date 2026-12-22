@@ -11,8 +11,9 @@ test('the welcome screen links to the editor, the setup guide and the demos', as
     'https://github.com/antekonjevic/bring-your-own-menu/blob/main/docs/setup.md',
   );
   await expect(page.getByRole('link', { name: /The Copper Tap/ })).toHaveAttribute('href', 'demo/bar/');
-  // The steps name the owner's path, ending with running the workflow by hand.
-  await expect(page.locator('.steps li')).toHaveText([/Build your menu/, /Export/, /Fork.*upload/, /Turn on GitHub Pages.*Publish menu/]);
+  // The steps name the owner's path: nothing in it needs an account with this project or with GitHub.
+  await expect(page.locator('.steps li')).toHaveText([/Build your menu/, /Export.*menu-site\.zip/, /Put it online.*web hosting/, /Print the QR code/]);
+  await expect(page.locator('main')).not.toContainText(/GitHub Pages|fork/i);
   await page.getByRole('link', { name: 'Open the editor' }).click();
   await expect(page.getByRole('button', { name: 'Start from scratch' })).toBeVisible();
 });
@@ -62,7 +63,7 @@ test('photos are lazy-loaded with their space reserved', async ({ page }) => {
   expect(box!.height).toBeGreaterThan(100);
 });
 
-test('the same build works under a project path', async ({ page }) => {
+test('the same build works in a folder of a host', async ({ page }) => {
   const failed: string[] = [];
   page.on('response', (r) => {
     if (r.status() >= 400) failed.push(r.url());

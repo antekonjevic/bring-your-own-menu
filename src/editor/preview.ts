@@ -1,4 +1,4 @@
-// The editor's live preview: the same Menu component the build renders,
+// The editor's live preview: the same Menu component the export renders,
 // mounted in its own document inside a phone-sized frame. The editor sends
 // the draft with postMessage; photos arrive as blob: URLs.
 
@@ -8,6 +8,7 @@ import { fontFaceCss, resolveTheme, themeCss, usedFonts } from '../core/theme';
 import MenuComponent from '../menu/Menu.vue';
 import { layoutCss, menuCss } from '../menu/styles';
 import { createView, type MenuView } from '../menu/view';
+import { fontUrl } from './lib/fonts';
 
 export interface PreviewMessage {
   type: 'render';
@@ -15,12 +16,6 @@ export interface PreviewMessage {
   lang: string;
   assets: Record<string, string>;
 }
-
-const fontUrls = Object.fromEntries(
-  Object.entries(import.meta.glob<string>('../fonts/*.woff2', { eager: true, query: '?url', import: 'default' })).map(
-    ([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url],
-  ),
-);
 
 const baseStyle = document.createElement('style');
 baseStyle.textContent = menuCss(Object.keys(layoutCss));
@@ -41,7 +36,7 @@ const view = computed<MenuView | null>(() => {
       languageHref: (code) => `#lang-${code}`,
     });
     const theme = resolveTheme(m.menu.theme);
-    themeStyle.textContent = `${fontFaceCss(usedFonts(theme), (file) => fontUrls[file] ?? '')}\n${themeCss(theme)}`;
+    themeStyle.textContent = `${fontFaceCss(usedFonts(theme), fontUrl)}\n${themeCss(theme)}`;
     document.documentElement.lang = lang;
     document.documentElement.dir = lastGood.dir;
   } catch (error) {

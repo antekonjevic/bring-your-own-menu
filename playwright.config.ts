@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // `npm run test:e2e` builds the site and the visual fixtures first, then serves
-// the site at / and under a project path, like GitHub Pages does.
+// the site at / and in a folder, since an exported menu can be hosted in either.
 export default defineConfig({
   testDir: 'tests/e2e',
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
@@ -17,7 +17,7 @@ export default defineConfig({
       timeout: 180_000,
     },
     { command: 'node scripts/serve.mjs .build/fixtures 4311', url: 'http://localhost:4311/index.json', reuseExistingServer: !process.env.CI },
-    // The same build under a project path, as at https://<user>.github.io/<repo>/.
+    // The same build in a folder of a host, as at https://your-venue.com/my-menu/.
     { command: 'node scripts/serve.mjs dist 4312 /my-menu/', url: 'http://localhost:4312/my-menu/', reuseExistingServer: !process.env.CI },
   ],
   projects: [

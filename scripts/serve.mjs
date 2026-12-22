@@ -1,6 +1,6 @@
 // A tiny static server for the built site, for local checks and tests:
 // `node scripts/serve.mjs dist [port] [base]`. With a base such as /my-menu/,
-// the site is served under that path, like a GitHub Pages project site.
+// the site is served under that path, like a site kept in a folder of a host.
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';

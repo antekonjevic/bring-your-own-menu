@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in the editor, the published menu or the build does not work as described.
+description: Something in the editor, the exported website or the guides does not work as described.
 labels: [bug]
 body:
   - type: textarea
@@ -16,7 +16,7 @@ body:
       options:
         - The editor
         - The published menu (what guests see)
-        - The Publish menu workflow
+        - The export (menu-site.zip)
         - The guides
     validations:
       required: true
@@ -29,4 +29,4 @@ body:
     id: reproduce
     attributes:
       label: How to see it
-      description: A link to the site, steps, or a menu.zip that shows the problem (it will be public).
+      description: A link to the site, steps, or an exported menu-site.zip that shows the problem (it will be public).

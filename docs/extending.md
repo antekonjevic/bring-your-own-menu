@@ -1,23 +1,24 @@
 # Extending: presets, layouts, fonts, languages
 
-For developers. Everything here is added as **new files**: there is no central list to edit, so a fork can add its own preset or layout and still use Sync fork without conflicts. Folders are discovered with `import.meta.glob` at build time.
+For developers. Everything here is added as **new files**: there is no central list to edit, so your own copy of the editor can carry its own preset or layout and still merge upstream changes without conflicts. Folders are discovered with `import.meta.glob` at build time.
 
 ## How the pieces fit
 
 ```
-src/core/       no DOM, no Vue: schema (Zod), migration, theme → CSS variables, bundle zip, formatting
-src/menu/       the renderer: Menu.vue, parts/, view.ts (menu + language → what to print), base.css
+src/core/       no DOM, no Vue: schema (Zod), migration, theme → CSS variables, zip reading and writing, formatting
+src/menu/       the menu's components: Menu.vue, parts/, view.ts (menu + language → what to print), base.css
+src/site/       render.ts: menu → website, as a map of paths to bytes; runs in the browser and in Node
 src/layouts/    one folder per layout
 src/presets/    one JSON file per preset
 src/fonts/      woff2 files (Latin + Latin Extended) and manifest.json
 src/i18n/       one JSON file of app labels per language
 src/icons/      allergen, tag and interface icons (24×24, stroke)
 src/guest/      the one small script guests download
-src/editor/     the editor app (/edit/) and its live preview (preview.html)
-build/          site.ts: bundle → static site; render.ts: Vue server rendering + page template
+src/editor/     the editor app (/edit/), its live preview (preview.html) and the export
+build/          Node only: site.ts builds the project's site, menu.ts is `npm run render`, fixtures.ts the visual tests
 ```
 
-The build renders `Menu.vue` to static HTML in Node; the editor mounts the same component in its preview frame. Theme values are written to a generated stylesheet as CSS variables (`--c-accent`, `--font-heading`, `--radius`, …), never inline styles, so the page's Content Security Policy can forbid inline styles. Do not use `:style` bindings in `src/menu` or `src/layouts`.
+The export renders `Menu.vue` to static HTML in the owner's browser (and Node does the same for the demos); the editor mounts the same component in its preview frame. Keep `src/site`, `src/menu` and `src/layouts` free of Node and DOM APIs, so both can run them. Theme values are written to a generated stylesheet as CSS variables (`--c-accent`, `--font-heading`, `--radius`, …), never inline styles, so the page's Content Security Policy can forbid inline styles. Do not use `:style` bindings in `src/menu` or `src/layouts`.
 
 ## Add a preset
 
@@ -47,7 +48,7 @@ Add a folder `src/layouts/<name>/` with three files:
 
 ## Add a font
 
-1. Add `<id>-latin.woff2` and `<id>-latin-ext.woff2` to `src/fonts/`, and its licence to `src/fonts/licenses/`. Only open-licensed fonts: forks are public. Variable fonts from Fontsource (`@fontsource-variable/<name>`, files `*-latin-wght-normal.woff2` and `*-latin-ext-wght-normal.woff2`) are a convenient source.
+1. Add `<id>-latin.woff2` and `<id>-latin-ext.woff2` to `src/fonts/`, and its licence to `src/fonts/licenses/`. Only open-licensed fonts: they are copied into every exported website. Variable fonts from Fontsource (`@fontsource-variable/<name>`, files `*-latin-wght-normal.woff2` and `*-latin-ext-wght-normal.woff2`) are a convenient source.
 2. Add an entry to `src/fonts/manifest.json` with its label, CSS family name, weight range, fallback stack and `roles` (`heading`, `body` or both).
 
 ## Add a label language
@@ -68,7 +69,7 @@ Existing menus do not have the field, so they keep looking the same.
 
 ## Change the menu format
 
-If a change is not just a new optional field, bump `CURRENT_SCHEMA_VERSION` in `src/core/migrate.ts` and add a step that turns a version N document into N+1. Newer code must always read bundles made by older code: owners upload a bundle once and keep syncing. Add a test with a version N bundle.
+If a change is not just a new optional field, bump `CURRENT_SCHEMA_VERSION` in `src/core/migrate.ts` and add a step that turns a version N document into N+1. Newer code must always read menus made by older code: an owner's only copy may be an export from years ago. Add a test with a version N menu.
 
 ## Tests
 

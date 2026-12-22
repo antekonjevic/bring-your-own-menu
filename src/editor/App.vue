@@ -13,7 +13,7 @@ import VenuePanel from './components/VenuePanel.vue';
 import { ask, tell } from './dialog';
 import { draft, replaceDraft, validation } from './draft';
 import { CSV_TEMPLATE, csvToSections } from './lib/csv';
-import { download, emptyMenu, examples, fetchPublished, ImportProblem, importBundle, importMenuJson, loadExample } from './lib/io';
+import { download, emptyMenu, examples, ImportProblem, importBundle, importMenuJson, loadExample } from './lib/io';
 
 const TABS = [
   { id: 'venue', label: 'Venue' },
@@ -66,15 +66,6 @@ async function openEmpty() {
   await replaceDraft(emptyMenu(), new Map());
   showStart.value = false;
   tab.value = 'venue';
-}
-async function openPublished() {
-  if (!(await confirmReplace())) return;
-  await guarded(async () => {
-    const published = await fetchPublished();
-    if (!published) throw new ImportProblem('This site has no published menu yet.');
-    await replaceDraft(published.doc, published.files);
-    showStart.value = false;
-  });
 }
 
 function pickFile() {
@@ -159,7 +150,6 @@ async function onFile(event: Event) {
         <details class="dropdown">
           <summary class="btn">Open…</summary>
           <div class="dropdown__menu" @click="($event.currentTarget as HTMLElement).parentElement?.removeAttribute('open')">
-            <button v-if="draft.publishedAvailable" type="button" @click="openPublished">The published menu</button>
             <button type="button" @click="pickFile">Import a file (zip, json, csv)…</button>
             <button type="button" @click="download(CSV_TEMPLATE, 'menu-template.csv', 'text/csv')">Download the CSV template</button>
             <hr />
@@ -180,7 +170,6 @@ async function onFile(event: Event) {
       @example="openExample"
       @empty="openEmpty"
       @import="pickFile"
-      @published="openPublished"
     />
     <div v-else class="workspace">
       <div class="editor-pane">

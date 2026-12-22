@@ -1,31 +1,26 @@
 <script setup lang="ts">
 import { localize } from '../../core/format';
 import { presets } from '../../core/catalog';
-import { draft } from '../draft';
 import { examples } from '../lib/io';
 
-defineEmits<{ example: [name: string]; empty: []; import: []; published: [] }>();
+defineEmits<{ example: [name: string]; empty: []; import: [] }>();
 </script>
 
 <template>
   <main class="start">
     <h1>Build your menu</h1>
     <p class="start__lead">
-      Everything you do here stays in this browser until you export it. Nothing is published until you upload the
-      exported file to your repository on GitHub.
+      Everything you do here stays in this browser. When the menu is ready, you export it as a finished website and
+      put it on your own web hosting. Nothing is online until you do.
     </p>
     <div class="start__options">
-      <button v-if="draft.publishedAvailable" type="button" class="start-card start-card--primary" @click="$emit('published')">
-        <strong>Edit the published menu</strong>
-        <span>Open the menu that is live on this site.</span>
-      </button>
       <button type="button" class="start-card" @click="$emit('empty')">
         <strong>Start from scratch</strong>
         <span>An empty menu with one section.</span>
       </button>
       <button type="button" class="start-card" @click="$emit('import')">
         <strong>Import a file</strong>
-        <span>A menu.zip you exported before, a menu.json, or a spreadsheet saved as CSV.</span>
+        <span>A website you exported before (menu-site.zip), a menu.json, or a spreadsheet saved as CSV.</span>
       </button>
     </div>
     <h2>Or start from an example</h2>

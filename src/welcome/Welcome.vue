@@ -5,7 +5,6 @@ import type { DemoLink } from './types';
 defineProps<{
   demos: DemoLink[];
   editorHref: string;
-  repositoryUrl: string | undefined;
 }>();
 </script>
 
@@ -14,8 +13,8 @@ defineProps<{
     <p class="welcome__eyebrow">Bring Your Own Menu</p>
     <h1>A free QR menu website for your bar or restaurant</h1>
     <p class="welcome__lead">
-      No menu is published on this site yet. Build yours in the editor, right here in your browser, then put it on your
-      own free GitHub Pages site. No server, no monthly fee, no code.
+      Build your menu in the editor, right here in your browser, and export it as a finished website. Put it on any web
+      hosting you like. No account, no monthly fee, no code.
     </p>
 
     <ol class="steps">
@@ -23,15 +22,12 @@ defineProps<{
         <strong>Build your menu</strong> in the editor: venue details, sections, items, photos and a look.
         Your work is saved in this browser as you go.
       </li>
-      <li><strong>Export</strong> it. You get one file, <code>menu.zip</code>.</li>
+      <li><strong>Export</strong> it. You get one file, <code>menu-site.zip</code>: your whole menu as a website.</li>
       <li>
-        <strong>Fork</strong> the project on GitHub and <strong>upload</strong> <code>menu.zip</code> into the
-        <code>menu</code> folder of your copy.
+        <strong>Put it online</strong>: upload the file to your own web hosting, or to any service that hosts plain
+        websites.
       </li>
-      <li>
-        <strong>Turn on GitHub Pages</strong> and run the <strong>Publish menu</strong> workflow. Two minutes later your
-        menu is live at your own address, ready for a QR code.
-      </li>
+      <li><strong>Print the QR code</strong> for your menu's address and put it on your tables.</li>
     </ol>
 
     <p class="actions">
@@ -54,7 +50,6 @@ defineProps<{
 
     <footer class="welcome__foot">
       Free and open source: <a :href="PROJECT_REPOSITORY">the project on GitHub</a>.
-      <template v-if="repositoryUrl && repositoryUrl !== PROJECT_REPOSITORY"> <a :href="repositoryUrl">This site's repository</a>.</template>
     </footer>
   </main>
 </template>
