@@ -1,13 +1,14 @@
-# Code checks for the upstream project: on pull requests, and on pushes to the
-# project's own main branch (the editor everyone uses is deployed from it, so it
-# must stay green). On pushes to a fork's main branch the job is skipped.
+# Code checks for the upstream project. They run on pull requests, and on pushes
+# to the project's own main branch as the first job of deploy.yml, which puts
+# the site live only once they pass (the editor everyone uses is deployed from
+# main). On pushes to a fork's main branch the job is skipped.
 name: Checks
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
+  # From deploy.yml, on pushes to main.
+  workflow_call:
 
 permissions:
   contents: read

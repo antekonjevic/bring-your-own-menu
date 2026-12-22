@@ -1,6 +1,7 @@
 # Builds this project's own site (the welcome page, the editor and the demo
 # menus) and sends it to the project's web server, which serves it at
-# https://bring-your-own-menu.konjevicante.com/. It runs only when started by
+# https://bring-your-own-menu.konjevicante.com/. It runs on every push to main,
+# after the code checks (checks.yml) have passed, and can also be started by
 # hand: Actions → Deploy the project site → Run workflow.
 #
 # No venue's menu is built or hosted here. Owners export their menu from the
@@ -12,21 +13,28 @@
 name: Deploy the project site
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One deploy at a time; a newer run waits for the running one to finish.
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+
   deploy:
     name: Build the site and put it live
+    # Only once the checks have passed. In a fork they are skipped, and so is this.
+    needs: checks
     if: github.repository == 'antekonjevic/bring-your-own-menu' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # One deploy at a time; a newer run waits for the running one to finish.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
     environment:
       name: production
       url: https://bring-your-own-menu.konjevicante.com/
