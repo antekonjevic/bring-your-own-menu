@@ -18,11 +18,16 @@ const props = defineProps<{
 }>();
 const model = defineModel<LocalText | undefined>();
 const id = useId();
-const errors = computed(() => (props.path ? errorsFor(props.path) : []));
 const settings = computed(() => draft.doc!.settings);
 const lang = computed(() => draft.editLang);
 const isDefault = computed(() => lang.value === settings.value.defaultLanguage);
 const multi = computed(() => settings.value.languages.length > 1);
+// Only the default language is ever required, whichever one is being edited.
+const errors = computed(() =>
+  (props.path ? errorsFor(props.path) : []).map((e) =>
+    e === 'is missing' && multi.value ? `is missing in ${languageName(settings.value.defaultLanguage)}` : e,
+  ),
+);
 const fallback = computed(() => readLocal(model.value, settings.value.defaultLanguage));
 const shared = computed(() => typeof model.value === 'string' && model.value !== '');
 

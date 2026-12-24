@@ -19,10 +19,10 @@ defineProps<{ section: SectionView; view: MenuView }>();
       <ItemPhoto :item="item" :view="view" />
       <div class="item__body">
         <div class="item__head">
-          <h3 class="item__name">{{ item.name }}</h3>
+          <h3 class="item__name" v-bind="item.nameAttrs">{{ item.name }}</h3>
           <ItemPrices :item="item" :view="view" />
         </div>
-        <p v-if="item.description" class="item__desc">{{ item.description }}</p>
+        <p v-if="item.description" class="item__desc" v-bind="item.descriptionAttrs">{{ item.description }}</p>
         <ItemMarks :item="item" :view="view" />
       </div>
     </li>

@@ -53,7 +53,9 @@ Add a folder `src/layouts/<name>/` with three files:
 
 ## Add a label language
 
-Copy `src/i18n/en.json` to `src/i18n/<code>.json` and translate the values. Guests whose menu uses that language get the translated nav, legend, allergen names and paused screen. Menus in languages without a label file fall back to English labels.
+Copy `src/i18n/en.json` to `src/i18n/<code>.json` and translate the values. Guests whose menu uses that language get the translated nav, legend, allergen names and paused screen. Menus in languages without a label file fall back to English labels, and the editor tells the owner.
+
+Allergen names are safety information. Take them from the official text of Annex II of [Regulation (EU) No 1169/2011](https://eur-lex.europa.eu/eli/reg/2011/1169/oj) in that language, or from the country's own food labelling law, not from a translation tool. If you cannot confirm a name, leave its line out: guests see that one in English, and the editor names it to the owner. `bs.json` does this for molluscs. Every other label must be there; `npm test` checks it.
 
 ## Add a tag or allergen icon
 

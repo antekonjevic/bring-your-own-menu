@@ -14,6 +14,16 @@ describe('formatPrice', () => {
     expect(nb(formatPrice(6.5, 'EUR', 'hr', 'none'))).toBe('6,50');
     expect(nb(formatPrice(1200, 'JPY', 'en', 'none'))).toBe('1,200');
   });
+  it('never rounds a price, whatever the browser thinks of the currency', () => {
+    for (const display of ['symbol', 'code', 'none'] as const) {
+      expect(formatPrice(120.5, 'RSD', 'en', display)).toContain('120.50');
+      expect(formatPrice(1250.5, 'HUF', 'en', display)).toContain('1,250.50');
+      expect(formatPrice(99.5, 'JPY', 'en', display)).toContain('99.50');
+      expect(formatPrice(1.255, 'EUR', 'en', display)).toContain('1.255');
+      expect(formatPrice(1.25, 'KWD', 'en', display)).toContain('1.250');
+      expect(formatPrice(6.500000000001, 'EUR', 'en', display)).toMatch(/6\.50(?!\d)/);
+    }
+  });
 });
 
 describe('localize', () => {
@@ -25,10 +35,12 @@ describe('localize', () => {
 });
 
 describe('labels', () => {
-  it('ship English, Croatian, German and Italian, falling back to English', () => {
+  it('come in the language of the page, falling back to English', () => {
     expect(labelsFor('hr').soldOut).toBe('Rasprodano');
     expect(labelsFor('it').allergen.milk).toBe('Latte');
-    expect(labelsFor('fr').soldOut).toBe('Sold out');
+    expect(labelsFor('fr').soldOut).toBe('Épuisé');
+    expect(labelsFor('pt-br').soldOut).toBe('Esgotado');
+    expect(labelsFor('ja').soldOut).toBe('Sold out');
     expect(languageName('de')).toBe('Deutsch');
   });
 });

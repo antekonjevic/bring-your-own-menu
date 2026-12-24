@@ -5,10 +5,12 @@ import { EXPORT_NAME, HOSTING_GUIDE } from '../../core/project';
 import type { Menu } from '../../core/schema';
 import { draft, fileSize, referencedPaths, validation } from '../draft';
 import { tell } from '../dialog';
-import { formatBytes } from '../lib/images';
+import { formatBytes, working } from '../lib/images';
 import { buildExport, download, ImportProblem } from '../lib/io';
 import { qrPng, qrSvg } from '../lib/qr';
-import { normalizeSiteAddress } from '../lib/site';
+import { normalizeSiteAddress, readSiteAddress } from '../lib/site';
+import { EditorFileMissing, recoverEditor } from '../lib/stale';
+import EnglishLabels from './EnglishLabels.vue';
 
 const doc = computed(() => draft.doc as Menu);
 const problems = computed(() => (validation.value && !validation.value.ok ? validation.value.problems : []));
@@ -27,7 +29,7 @@ const exported = ref(false);
 // kept in the menu itself (settings.url), so it comes back with an import.
 const address = ref(doc.value.settings.url ?? '');
 const siteUrl = computed(() => doc.value.settings.url ?? '');
-const addressInvalid = computed(() => address.value.trim() !== '' && !normalizeSiteAddress(address.value));
+const addressProblem = computed(() => readSiteAddress(address.value).problem);
 watch(address, (text) => {
   const url = normalizeSiteAddress(text);
   if (url) doc.value.settings.url = url;
@@ -37,6 +39,17 @@ watch(address, (text) => {
 watch(siteUrl, (url) => {
   if (url !== normalizeSiteAddress(address.value)) address.value = url;
 });
+// A menu from before file names were refused can hold an address that leads nowhere.
+watch(
+  siteUrl,
+  (url) => {
+    const checked = normalizeSiteAddress(url);
+    if (!url || checked === url) return;
+    if (checked) doc.value.settings.url = checked;
+    else delete doc.value.settings.url;
+  },
+  { immediate: true },
+);
 
 async function exportSite() {
   exporting.value = true;
@@ -49,6 +62,7 @@ async function exportSite() {
     download(bytes, EXPORT_NAME, 'application/zip');
     exported.value = true;
   } catch (error) {
+    if (error instanceof EditorFileMissing) return void (await recoverEditor(download));
     await tell(
       'The website could not be exported',
       error instanceof Error ? error.message : String(error),
@@ -88,14 +102,14 @@ async function downloadPng() {
           placeholder="menu.your-venue.com"
           autocomplete="off"
           inputmode="url"
-          :aria-invalid="addressInvalid || undefined"
-          aria-describedby="site-address-hint"
+          :aria-invalid="addressProblem ? true : undefined"
+          :aria-describedby="addressProblem ? 'site-address-problem site-address-hint' : 'site-address-hint'"
         />
         <p id="site-address-hint" class="field__hint">
           For example <code>menu.your-venue.com</code> or <code>your-venue.com/menu</code>. Do not know it yet? Leave it
           empty, export, and come back once your menu is online.
         </p>
-        <p v-if="addressInvalid" class="field__error">This is not a web address. Type it like menu.your-venue.com.</p>
+        <p v-if="addressProblem" id="site-address-problem" class="field__error">{{ addressProblem }}</p>
       </div>
     </section>
 
@@ -115,7 +129,9 @@ async function downloadPng() {
         Size about <strong>{{ formatBytes(size) }}</strong> of {{ formatBytes(LIMITS.bundleBytes) }}.
         <span v-if="tooBig" class="field__error">Too large: remove some photos.</span>
       </p>
-      <button type="button" class="btn btn--primary" :disabled="problems.length > 0 || tooBig || exporting" @click="exportSite">
+      <EnglishLabels />
+      <p v-if="working.size" class="notice" role="status">A photo is still being processed. You can export as soon as it is ready.</p>
+      <button type="button" class="btn btn--primary" :disabled="problems.length > 0 || tooBig || exporting || working.size > 0" @click="exportSite">
         Export website
       </button>
 
@@ -150,6 +166,7 @@ async function downloadPng() {
       </p>
       <template v-if="siteUrl">
         <p>Address in the code: <a :href="siteUrl" target="_blank" rel="noopener">{{ siteUrl }}</a></p>
+        <p class="field__hint">This is exactly what guests' phones will open. Open it yourself before you print the code.</p>
         <img class="qr" :src="svgSrc" :alt="`QR code for ${siteUrl}`" width="200" height="200" />
         <p class="inline">
           <button type="button" class="btn" @click="downloadSvg">Download SVG (for print)</button>
@@ -162,7 +179,9 @@ async function downloadPng() {
           that also runs entirely in your browser. Paste the address shown above into it.
         </p>
       </template>
-      <p v-else class="notice">Type your menu's address above to get its QR code.</p>
+      <p v-else class="notice">
+        {{ addressProblem ? "Correct your menu's address above to get its QR code." : "Type your menu's address above to get its QR code." }}
+      </p>
     </section>
   </div>
 </template>

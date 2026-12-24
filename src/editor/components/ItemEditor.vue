@@ -4,10 +4,12 @@ import { layouts } from '../../core/catalog';
 import { labelsFor, localize } from '../../core/format';
 import { ALLERGENS, type Item, type Menu, TAGS } from '../../core/schema';
 import { resolveTheme } from '../../core/theme';
-import { draft, errorsFor, pruneFiles } from '../draft';
+import { draft, pruneFiles, uid } from '../draft';
+import { focusLater } from '../lib/focus';
 import { uniqueId } from '../lib/ids';
 import ImageField from './ImageField.vue';
 import LocalField from './LocalField.vue';
+import PriceField from './PriceField.vue';
 
 const props = defineProps<{ item: Item; s: number; i: number; layout: string }>();
 const emit = defineEmits<{ move: [to: number] }>();
@@ -42,15 +44,13 @@ function setTag(t: (typeof TAGS)[number], on: boolean) {
   if (next) props.item.tags = TAGS.filter((x) => next.includes(x));
   else delete props.item.tags;
 }
-function setAmount(p: number, raw: string) {
-  const value = raw.trim() === '' ? Number.NaN : Number(raw.replace(',', '.'));
-  (props.item.prices[p] as { amount: number | undefined }).amount = Number.isNaN(value) ? undefined : value;
-}
 function addPrice() {
   props.item.prices.push({ label: '', amount: undefined as unknown as number });
 }
 function removePrice(p: number) {
   props.item.prices.splice(p, 1);
+  const row = `[data-item="${props.item.id}"] .price-row`;
+  void focusLater(`${row}:nth-of-type(${p + 1}) [data-remove]`, `${row}:nth-of-type(${p}) [data-remove]`, `[data-item="${props.item.id}"] [data-add-price]`);
 }
 const photo = computed({
   get: () => props.item.photo,
@@ -76,7 +76,7 @@ const available = computed({
 
     <fieldset class="prices-editor">
       <legend class="field__label">Prices</legend>
-      <div v-for="(price, p) in item.prices" :key="p" class="price-row">
+      <div v-for="(price, p) in item.prices" :key="uid(price)" class="price-row">
         <LocalField
           v-model="price.label"
           compact
@@ -84,23 +84,12 @@ const available = computed({
           :path="`${base}.prices.${p}.label`"
           placeholder="e.g. 0.5 l"
         />
-        <div class="field field--compact" :class="{ 'field--invalid': errorsFor(`${base}.prices.${p}.amount`).length }">
-          <label class="field__label" :for="`amount-${item.id}-${p}`">Price ({{ doc.settings.currency }})</label>
-          <input
-            :id="`amount-${item.id}-${p}`"
-            type="text"
-            inputmode="decimal"
-            :value="price.amount ?? ''"
-            placeholder="6.50"
-            @input="setAmount(p, ($event.target as HTMLInputElement).value)"
-          />
-          <p v-for="e in errorsFor(`${base}.prices.${p}.amount`)" :key="e" class="field__error">{{ e }}</p>
-        </div>
-        <button type="button" class="btn btn--small btn--quiet" :aria-label="`Remove price ${p + 1}`" @click="removePrice(p)">
+        <PriceField :id="`amount-${item.id}-${p}`" :price="price" :path="`${base}.prices.${p}.amount`" :currency="doc.settings.currency" />
+        <button type="button" class="btn btn--small btn--quiet" data-remove :aria-label="`Remove price ${p + 1}`" @click="removePrice(p)">
           Remove
         </button>
       </div>
-      <button type="button" class="btn btn--small" @click="addPrice">
+      <button type="button" class="btn btn--small" data-add-price @click="addPrice">
         {{ item.prices.length ? 'Add another size and price' : 'Add a price' }}
       </button>
     </fieldset>

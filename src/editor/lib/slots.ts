@@ -67,19 +67,52 @@ export function removeLanguage(doc: Menu, lang: string): void {
     if (value && typeof value === 'object' && lang in value) {
       const next = { ...value };
       delete next[lang];
-      const keys = Object.keys(next);
-      slot.set(keys.length ? next : undefined);
+      const required = /(name|title)$/.test(slot.key);
+      slot.set(Object.keys(next).length ? next : required ? '' : undefined);
     }
   }
   doc.settings.languages = doc.settings.languages.filter((l) => l !== lang);
 }
 
-/** When a menu goes from several languages to one, objects become plain strings again. */
+/** How many texts are written in `lang`. */
+export function countTexts(doc: Menu, lang: string): number {
+  return textSlots(doc).filter((slot) => {
+    const value = slot.get();
+    return typeof value === 'object' && Boolean(value[lang]?.trim());
+  }).length;
+}
+
+/** How many texts there are that say nothing in the default language. */
+export function countMissingDefault(doc: Menu): number {
+  return textSlots(doc).filter((slot) => {
+    const value = slot.get();
+    return typeof value === 'object' && !value[doc.settings.defaultLanguage]?.trim() && Object.values(value).some((t) => t.trim());
+  }).length;
+}
+
+/**
+ * Makes `lang` the default. A plain string is text in the default language, so
+ * each one is first marked with the language it was written in.
+ */
+export function setDefaultLanguage(doc: Menu, lang: string): void {
+  const before = doc.settings.defaultLanguage;
+  if (lang === before) return;
+  for (const slot of textSlots(doc)) {
+    const value = slot.get();
+    if (typeof value === 'string' && value !== '') slot.set({ [before]: value });
+  }
+  doc.settings.defaultLanguage = lang;
+}
+
+/**
+ * When a menu goes from several languages to one, objects become plain strings
+ * again. Text that is only in some other language stays marked as such.
+ */
 export function collapseToSingleLanguage(doc: Menu): void {
   const [only] = doc.settings.languages;
   if (doc.settings.languages.length !== 1 || !only) return;
   for (const slot of textSlots(doc)) {
     const value = slot.get();
-    if (value && typeof value === 'object') slot.set(value[only] ?? Object.values(value)[0]);
+    if (value && typeof value === 'object' && Object.keys(value).every((l) => l === only)) slot.set(value[only]);
   }
 }

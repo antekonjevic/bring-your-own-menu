@@ -38,6 +38,11 @@ export interface FontDef {
 }
 
 export type Labels = typeof en;
+/** A label file. It may lack labels that could not be checked: those stay in English. */
+export type LabelFile = Partial<Omit<Labels, 'allergen' | 'tag'>> & {
+  allergen?: Partial<Labels['allergen']>;
+  tag?: Partial<Labels['tag']>;
+};
 
 function byFileName<T>(modules: Record<string, T>, pattern: RegExp): Record<string, T> {
   const out: Record<string, T> = {};
@@ -68,9 +73,19 @@ export const layouts: Record<string, LayoutDef> = sortByOrder(
 
 export const fonts: Record<string, FontDef> = fontManifest as Record<string, FontDef>;
 
-export const labels: Record<string, Labels> = byFileName(
-  import.meta.glob<Labels>('../i18n/*.json', { eager: true, import: 'default' }),
+export const FALLBACK_LABEL_LANGUAGE = 'en';
+
+export const labelFiles: Record<string, LabelFile> = byFileName(
+  import.meta.glob<LabelFile>('../i18n/*.json', { eager: true, import: 'default' }),
   /\/([^/]+)\.json$/,
+);
+const english = labelFiles[FALLBACK_LABEL_LANGUAGE] as Labels;
+
+export const labels: Record<string, Labels> = Object.fromEntries(
+  Object.entries(labelFiles).map(([lang, file]) => [
+    lang,
+    { ...english, ...file, allergen: { ...english.allergen, ...file.allergen }, tag: { ...english.tag, ...file.tag } },
+  ]),
 );
 
 export const icons: Record<string, string> = byFileName(
@@ -87,7 +102,6 @@ export const labelLanguages = Object.keys(labels);
 
 export const DEFAULT_PRESET = 'paper';
 export const DEFAULT_LAYOUT = 'list';
-export const FALLBACK_LABEL_LANGUAGE = 'en';
 
 /** Unicode ranges of the two subsets every font ships in. */
 export const UNICODE_RANGES = {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { layouts } from '../../core/catalog';
 import { formatPrice, localize } from '../../core/format';
 import type { Item, Menu, Section } from '../../core/schema';
 import { resolveTheme } from '../../core/theme';
 import { draft, fileUrl, pruneFiles, uid, validation } from '../draft';
 import { ask } from '../dialog';
+import { focusLater, keepFocus } from '../lib/focus';
 import { uniqueId } from '../lib/ids';
 import ItemEditor from './ItemEditor.vue';
 import LocalField from './LocalField.vue';
@@ -22,15 +23,11 @@ const problemCount = (prefix: string) => {
   return v && !v.ok ? v.problems.filter((p) => p.key === prefix || p.key.startsWith(`${prefix}.`)).length : 0;
 };
 
-function move<T>(list: T[], from: number, to: number) {
+function move<T>(event: Event, list: T[], from: number, to: number) {
   if (to < 0 || to >= list.length) return;
   const [x] = list.splice(from, 1);
   list.splice(to, 0, x!);
-}
-
-async function focusLater(selector: string) {
-  await nextTick();
-  document.querySelector<HTMLElement>(selector)?.querySelector<HTMLElement>('input, textarea')?.focus();
+  void keepFocus(event);
 }
 
 function addSection() {
@@ -38,13 +35,13 @@ function addSection() {
   const section: Section = { id, title: '', items: [] };
   doc.value.sections.push(section);
   open.add(uid(doc.value.sections[doc.value.sections.length - 1]!));
-  void focusLater(`[data-section="${id}"]`);
+  void focusLater(`[data-section="${id}"] :is(input, textarea)`);
 }
 function addItem(section: Section) {
   const id = uniqueId('item', allIds());
   section.items.push({ id, name: '', prices: [{ amount: undefined as unknown as number }] });
   open.add(uid(section.items[section.items.length - 1]!));
-  void focusLater(`[data-item="${id}"]`);
+  void focusLater(`[data-item="${id}"] :is(input, textarea)`);
 }
 async function removeSection(s: number) {
   const section = doc.value.sections[s]!;
@@ -60,16 +57,33 @@ async function removeSection(s: number) {
     if (answer !== 'delete') return;
   }
   doc.value.sections.splice(s, 1);
+  const next = doc.value.sections[s] ?? doc.value.sections[s - 1];
+  await focusLater(`[data-section="${next?.id}"] .disclosure`, '[data-add-section]');
   await pruneFiles();
 }
+const hasContent = (item: Item) =>
+  [item.name, item.description, ...item.prices.map((p) => p.label)].some((text) => t(text).trim()) ||
+  item.prices.some((p) => p.amount !== undefined) ||
+  Boolean(item.photo || item.allergens?.length || item.tags?.length || item.available === false);
 async function removeItem(section: Section, i: number) {
+  const item = section.items[i]!;
+  if (hasContent(item)) {
+    const answer = await ask('Delete this item?', `“${t(item.name) || 'Untitled'}” will be deleted.`, [
+      { label: 'Cancel', value: 'cancel' },
+      { label: 'Delete item', value: 'delete', primary: true },
+    ]);
+    if (answer !== 'delete') return;
+  }
   section.items.splice(i, 1);
+  const next = section.items[i] ?? section.items[i - 1];
+  await focusLater(`[data-item="${next?.id}"] .disclosure`, `[data-section="${section.id}"] [data-add-item]`);
   await pruneFiles();
 }
 function moveToSection(from: number, i: number, to: number) {
   if (to === from) return;
   const [item] = doc.value.sections[from]!.items.splice(i, 1);
   doc.value.sections[to]!.items.push(item!);
+  void focusLater(`[data-item="${item!.id}"] .disclosure`);
 }
 function toggle(key: number) {
   if (open.has(key)) open.delete(key);
@@ -119,8 +133,8 @@ watch(
           <span v-if="problemCount(`sections.${s}`)" class="pill pill--error">{{ problemCount(`sections.${s}`) }} to fix</span>
         </button>
         <div class="reorder">
-          <button type="button" class="icon-btn" :disabled="s === 0" :aria-label="`Move section ${s + 1} up`" @click="move(doc.sections, s, s - 1)">↑</button>
-          <button type="button" class="icon-btn" :disabled="s === doc.sections.length - 1" :aria-label="`Move section ${s + 1} down`" @click="move(doc.sections, s, s + 1)">↓</button>
+          <button type="button" class="icon-btn" :disabled="s === 0" :aria-label="`Move section ${s + 1} up`" @click="move($event, doc.sections, s, s - 1)">↑</button>
+          <button type="button" class="icon-btn" :disabled="s === doc.sections.length - 1" :aria-label="`Move section ${s + 1} down`" @click="move($event, doc.sections, s, s + 1)">↓</button>
           <button type="button" class="icon-btn" :aria-label="`Delete section ${s + 1}`" @click="removeSection(s)">✕</button>
         </div>
       </div>
@@ -152,8 +166,8 @@ watch(
               <span v-if="problemCount(`sections.${s}.items.${i}`)" class="pill pill--error">To fix</span>
             </button>
             <div class="reorder">
-              <button type="button" class="icon-btn" :disabled="i === 0" :aria-label="`Move ${t(item.name) || 'item'} up`" @click="move(section.items, i, i - 1)">↑</button>
-              <button type="button" class="icon-btn" :disabled="i === section.items.length - 1" :aria-label="`Move ${t(item.name) || 'item'} down`" @click="move(section.items, i, i + 1)">↓</button>
+              <button type="button" class="icon-btn" :disabled="i === 0" :aria-label="`Move ${t(item.name) || 'item'} up`" @click="move($event, section.items, i, i - 1)">↑</button>
+              <button type="button" class="icon-btn" :disabled="i === section.items.length - 1" :aria-label="`Move ${t(item.name) || 'item'} down`" @click="move($event, section.items, i, i + 1)">↓</button>
               <button type="button" class="icon-btn" :aria-label="`Delete ${t(item.name) || 'item'}`" @click="removeItem(section, i)">✕</button>
             </div>
           </div>
@@ -167,8 +181,8 @@ watch(
           />
         </li>
       </ol>
-      <button type="button" class="btn btn--small" @click="addItem(section)">Add item</button>
+      <button type="button" class="btn btn--small" data-add-item @click="addItem(section)">Add item</button>
     </section>
-    <button type="button" class="btn" @click="addSection">Add section</button>
+    <button type="button" class="btn" data-add-section @click="addSection">Add section</button>
   </div>
 </template>

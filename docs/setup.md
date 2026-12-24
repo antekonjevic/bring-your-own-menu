@@ -27,7 +27,7 @@ Steps 1 and 2 need no account and no hosting, so you can build and try your menu
    - **Open…** a spreadsheet saved as CSV, a `menu.json`, or a `menu-site.zip` you exported before.
 3. Work through the parts on the left: **Venue**, **Sections & items**, **Translations** (if you have more than one language) and **Style**. The preview on the right shows exactly what guests will see on a phone.
 
-Your work is saved in this browser as you go. Nothing is sent anywhere: the menu stays on your computer until you upload it in step 3. Because the draft lives in this one browser, finish the menu in the same browser and on the same device, and do not use a private window.
+Your work is saved in this browser as you go. Nothing is sent anywhere: the menu stays on your computer until you upload it in step 3. Because the draft lives in this one browser, finish the menu in the same browser and on the same device, and do not use a private window. Export regularly while you work: a browser can clear a draft that has not been opened for a while, and the exported file is your only backup.
 
 Everything the editor can do (photos, several languages, prices in several sizes, allergens, importing a spreadsheet) is described in [Publishing and updating](publishing.md#build-the-menu).
 
@@ -59,7 +59,7 @@ In the editor, open **Export & QR**. Check the address under **Your menu's addre
 
 ## Changing the menu later
 
-1. Open the editor in the same browser: it still has your menu. In another browser or on another device, use **Open… → Import a file** and pick your last `menu-site.zip`.
+1. Open the editor in the same browser. It usually still has your menu, but do not count on it: a browser can clear a draft that has not been opened for a while (Safari may do so after a week). If the menu is gone, or in another browser or on another device, use **Open… → Import a file** and pick your last `menu-site.zip`. So export after every change, and keep the newest file somewhere safe.
 2. Make your changes.
 3. Click **Export website** and upload the new file in place of the old one, as in [step 3](#3-put-it-online).
 

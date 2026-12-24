@@ -4,6 +4,7 @@
 
 import { z } from 'zod';
 import { bodyFontIds, COLOR_ROLES, headingFontIds, layoutIds, presetIds } from './catalog';
+import { languageName } from './format';
 
 export const ALLERGENS = [
   'gluten',
@@ -181,6 +182,8 @@ function hasDefaultText(text: LocalText | undefined, lang: string): boolean {
 export const menuSchema = menuShape.superRefine((menu, ctx) => {
   const { languages, defaultLanguage } = menu.settings;
   const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+  // Only the default language is ever required.
+  const missing = languages.length > 1 ? `is missing in ${languageName(defaultLanguage)}` : 'is missing';
 
   if (!languages.includes(defaultLanguage)) {
     issue(['settings', 'defaultLanguage'], `should be one of the menu's languages (${list(languages)})`);
@@ -189,7 +192,7 @@ export const menuSchema = menuShape.superRefine((menu, ctx) => {
     issue(['settings', 'languages'], 'lists the same language twice');
   }
   if (!hasDefaultText(menu.venue.name, defaultLanguage)) {
-    issue(['venue', 'name'], 'is missing');
+    issue(['venue', 'name'], missing);
   }
 
   const sectionIds = new Set<string>();
@@ -197,12 +200,12 @@ export const menuSchema = menuShape.superRefine((menu, ctx) => {
   menu.sections.forEach((section, s) => {
     if (sectionIds.has(section.id)) issue(['sections', s, 'id'], `"${section.id}" is used by another section`);
     sectionIds.add(section.id);
-    if (!hasDefaultText(section.title, defaultLanguage)) issue(['sections', s, 'title'], 'is missing');
+    if (!hasDefaultText(section.title, defaultLanguage)) issue(['sections', s, 'title'], missing);
 
     section.items.forEach((item, i) => {
       if (itemIds.has(item.id)) issue(['sections', s, 'items', i, 'id'], `"${item.id}" is used by another item`);
       itemIds.add(item.id);
-      if (!hasDefaultText(item.name, defaultLanguage)) issue(['sections', s, 'items', i, 'name'], 'is missing');
+      if (!hasDefaultText(item.name, defaultLanguage)) issue(['sections', s, 'items', i, 'name'], missing);
       if (item.allergens && new Set(item.allergens).size !== item.allergens.length) {
         issue(['sections', s, 'items', i, 'allergens'], 'lists the same allergen twice');
       }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { localize } from '../../core/format';
 import { presets } from '../../core/catalog';
+import { draft } from '../draft';
 import { examples } from '../lib/io';
 
 defineEmits<{ example: [name: string]; empty: []; import: [] }>();
@@ -12,6 +13,10 @@ defineEmits<{ example: [name: string]; empty: []; import: [] }>();
     <p class="start__lead">
       Everything you do here stays in this browser. When the menu is ready, you export it as a finished website and
       put it on your own web hosting. Nothing is online until you do.
+    </p>
+    <p v-if="draft.unreadable" class="notice notice--warn">
+      <strong>Your saved draft cannot be opened here.</strong> {{ draft.unreadable }} The draft was not changed or
+      deleted. It is replaced only if you start another menu below.
     </p>
     <div class="start__options">
       <button type="button" class="start-card" @click="$emit('empty')">

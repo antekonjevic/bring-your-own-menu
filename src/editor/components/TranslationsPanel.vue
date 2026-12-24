@@ -25,13 +25,28 @@ watch(
   },
 );
 
-const slots = computed(() => textSlots(doc.value).filter((slot) => slot.get() !== undefined && slot.get() !== ''));
+// The row being edited stays in the table until the owner leaves it, even when
+// its text is no longer missing or was emptied to type it again.
+const editing = ref('');
+function leaveRow(event: FocusEvent) {
+  const row = event.currentTarget as HTMLElement;
+  // Switching to another window also sends focusout, but the owner is still in the row.
+  if (row.contains(event.relatedTarget as Node | null) || row.contains(document.activeElement)) return;
+  editing.value = '';
+}
+watch([onlyMissing, target], () => (editing.value = ''));
+
+const allSlots = computed(() => textSlots(doc.value));
+const filled = (slot: (typeof allSlots.value)[number]) => slot.get() !== undefined && slot.get() !== '';
+const slots = computed(() => allSlots.value.filter(filled));
 const isShared = (slot: { get: () => unknown }) => typeof slot.get() === 'string';
 const missing = (slot: (typeof slots.value)[number], lang: string) => !isShared(slot) && !readLocal(slot.get(), lang).trim();
 const missingIn = (lang: string) => slots.value.filter((slot) => missing(slot, lang)).length;
 const missingCount = computed(() => missingIn(target.value));
 const missingTotal = computed(() => others.value.reduce((n, l) => n + missingIn(l), 0));
-const visible = computed(() => (onlyMissing.value ? slots.value.filter((s) => missing(s, target.value)) : slots.value));
+const visible = computed(() =>
+  allSlots.value.filter((s) => s.key === editing.value || (filled(s) && (!onlyMissing.value || missing(s, target.value)))),
+);
 
 function value(slot: (typeof slots.value)[number], lang: string) {
   return isShared(slot) && lang !== settings.value.defaultLanguage ? '' : readLocal(slot.get(), lang);
@@ -82,7 +97,7 @@ function separate(slot: (typeof slots.value)[number]) {
               <tr v-if="n === 0 || visible[n - 1]!.group !== slot.group" class="translations__group">
                 <th colspan="3" scope="rowgroup">{{ slot.group }}</th>
               </tr>
-              <tr>
+              <tr @focusin="editing = slot.key" @focusout="leaveRow">
                 <th scope="row" class="translations__label">{{ slot.label }}</th>
                 <td>
                   <textarea

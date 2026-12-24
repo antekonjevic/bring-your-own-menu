@@ -15,7 +15,7 @@ The owner's path is: build the menu in the editor on the project's site → expo
 
 | Step | What is checked | Where |
 |------|-----------------|-------|
-| Build the menu | Validation explains every problem in plain words; CSV import; presets stay readable (WCAG AA); drafts survive closing the browser; a 100-item, 50-photo menu stays responsive | `tests/unit/schema`, `csv`, `theme`; `tests/e2e/editor` |
+| Build the menu | Validation explains every problem in plain words; CSV import; presets stay readable (WCAG AA); drafts survive closing the browser, two open tabs, and full or blocked storage; changing the default language loses no text; a 100-item, 50-photo menu stays responsive | `tests/unit/schema`, `csv`, `csv-import`, `csv-decode`, `price`, `theme`, `draft`; `tests/e2e/editor`, `draft.editor`, `items.editor`, `csv-import.editor` |
 | The menu's address | No QR code until the owner types an address; it is normalised to a form the menu format accepts, stored in the menu, and never defaults to the project's own site | `tests/unit/site`, `schema`; `tests/e2e/editor` |
 | Export | The zip is a complete website and nothing else; it holds its own source; rendering is deterministic, and stylesheet and script are named after their content; the size limit holds | `tests/unit/render`, `bundle`; `tests/e2e/editor` (round trip) |
 | Browser and Node agree | The website the editor exports and the one `npm run render` writes from the same zip have the same files, the same bytes outside the pages, and the same pages as a browser parses them | `tests/e2e/editor` (round trip) |

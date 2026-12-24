@@ -31,6 +31,7 @@ try {
   if (error instanceof BundleError) fail(input, [error.message]);
   throw error;
 }
+for (const note of bundle.notes) console.warn(note);
 const result = validateMenu(bundle.menu, new Set(bundle.files.keys()));
 if (!result.ok) fail(input, formatProblems(result.problems));
 else {

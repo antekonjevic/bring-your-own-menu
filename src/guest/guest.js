@@ -12,7 +12,8 @@
 
   // ── 1. First-visit language pick ────────────────────────────────────
   // Only on the default page, and only when the guest did not arrive from
-  // this site (so choosing a language with the switcher is always respected).
+  // this site (so choosing a language with the switcher is always respected;
+  // the switcher's links send the referrer whatever policy the host sets).
   var fromHere;
   try {
     fromHere = !!document.referrer && new URL(document.referrer).origin === location.origin;

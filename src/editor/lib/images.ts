@@ -2,11 +2,22 @@
 // needs no image tools. Photos are resized, never cropped: each
 // layout crops them to its own shape.
 
-import { LIMITS, svgProblem } from '../../core/bundle';
+import { shallowReactive } from 'vue';
+import { LIMITS } from '../../core/bundle';
+import { cleanSvg } from '../../core/svg';
 
 export interface Processed {
   blob: Blob;
   ext: 'webp' | 'jpg' | 'png' | 'svg';
+}
+
+/** The items (or the venue) an image is being processed for. It goes on when the field is closed. */
+export const working = shallowReactive(new Set<object>());
+
+/** Waits until every image is ready, but at most `ms`. */
+export async function imagesReady(ms: number): Promise<void> {
+  const end = Date.now() + ms;
+  while (working.size && Date.now() < end) await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
 const PHOTO_EDGE = 1200;
@@ -56,16 +67,24 @@ export async function processPhoto(file: Blob): Promise<Processed> {
   return best!;
 }
 
-/** Logos: SVG kept as it is when safe and small, anything else becomes a PNG. */
+/** Why an SVG logo cannot be used, and what to do instead. */
+export function svgAdvice(what: string, { unsafe, why }: { unsafe: boolean; why: string }): string {
+  return (
+    `${what} ${why}${unsafe ? ', which is not allowed in a logo' : ''}. ` +
+    'Save the logo again as a plain SVG (in Illustrator: File › Export › Export As), or use a PNG.'
+  );
+}
+
+/** Logos: SVG kept, without anything that is not a drawing; anything else becomes a PNG. */
 export async function processLogo(file: File): Promise<Processed> {
   if (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const problem = svgProblem(bytes);
-    if (problem) throw new Error(`This SVG ${problem}, which is not allowed. Use a PNG instead.`);
+    const svg = cleanSvg(new Uint8Array(await file.arrayBuffer()));
+    if (!svg.ok) throw new Error(svgAdvice('This SVG', svg));
+    const { bytes } = svg;
     if (bytes.byteLength > LIMITS.logoBytes) {
       throw new Error(`This SVG is ${Math.round(bytes.byteLength / 1024)} KB; logos can be at most 50 KB. Use a simpler SVG or a PNG.`);
     }
-    return { blob: new Blob([bytes], { type: 'image/svg+xml' }), ext: 'svg' };
+    return { blob: new Blob([bytes as BlobPart], { type: 'image/svg+xml' }), ext: 'svg' };
   }
   for (const [w, h] of [[720, 288], [540, 216], [400, 160], [300, 120]] as const) {
     const canvas = await draw(file, w, h);
@@ -73,6 +92,21 @@ export async function processLogo(file: File): Promise<Processed> {
     if (blob && blob.size <= LIMITS.logoBytes) return { blob, ext: 'png' };
   }
   throw new Error('This logo is too detailed to fit in 50 KB. Try an SVG, or a simpler PNG.');
+}
+
+/** Why the browser did not store an image. WebKit gives no reason at all in a private window. */
+export function storageProblem(error: unknown): string {
+  // The draft code may already have put it in words.
+  const { message, advice } = (error ?? {}) as { message?: string; advice?: string };
+  if (advice !== undefined) return `${message}. ${advice}`.trim();
+  const full = error instanceof Error && error.name === 'QuotaExceededError';
+  return (
+    (full
+      ? 'There is no room left for it in the storage this browser gives the editor. '
+      : 'This browser does not let the editor store pictures. That is usual in a private window. ') +
+    `${full ? 'Free some space on this device, or open' : 'Open'} the editor in a normal window and add the image there. ` +
+    'To take this menu along, export it here and import the file in the other window. Nothing else in your menu was changed.'
+  );
 }
 
 export function formatBytes(bytes: number): string {

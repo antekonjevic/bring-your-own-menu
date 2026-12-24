@@ -10,7 +10,8 @@ The code points to one address, and a printed code cannot be changed. Decide whe
 
 1. Open the editor and go to **Export & QR**.
 2. Under **Your menu's address**, type where your menu is published, such as `menu.your-venue.com` or `your-venue.com/menu`. The editor cannot know it: only you know where you host the menu. It is saved with the menu, so you type it once.
-3. Check the address shown next to the code. Open it to make sure it shows your menu.
+   The address is a folder, not a file. `index.html` at the end is taken off, and any other file name, or a `?` or `#` part, is refused with a suggestion.
+3. Check the address shown next to the code. This is exactly what guests' phones open, so open it yourself to make sure it shows your menu.
 4. Click **Download SVG (for print)** for a print shop or design tool, or **Download PNG** for a document or social media.
 
 Want a styled code, with your brand colours, a logo in the middle or a frame? Use [Browser QR Code Generator](https://qr-code-generator.konjevicante.com/), a free open-source tool that also runs entirely in your browser. Paste in the address the editor shows. Scan-test a styled code with extra care: low contrast, or a logo that is too large, makes codes harder to read.

@@ -1,0 +1,43 @@
+{
+  "name": "Bosanski",
+  "menu": "Jelovnik",
+  "skipToMenu": "Pređi na jelovnik",
+  "sectionsNav": "Dijelovi jelovnika",
+  "languageNav": "Jezik",
+  "info": "Informacije",
+  "address": "Adresa",
+  "hours": "Radno vrijeme",
+  "wifi": "Wi-Fi",
+  "wifiPassword": "Lozinka",
+  "phone": "Telefon",
+  "price": "Cijena",
+  "soldOut": "Rasprodano",
+  "allergens": "Alergeni",
+  "contains": "Sadrži",
+  "legend": "Alergeni",
+  "pausedTitle": "Jelovnik je privremeno nedostupan",
+  "pausedText": "Pitajte naše osoblje ili pokušajte ponovo uskoro.",
+  "allergen": {
+    "gluten": "Gluten",
+    "crustaceans": "Rakovi",
+    "eggs": "Jaja",
+    "fish": "Ribe",
+    "peanuts": "Kikiriki",
+    "soy": "Soja",
+    "milk": "Mlijeko",
+    "nuts": "Orašasti plodovi",
+    "celery": "Celer",
+    "mustard": "Gorušica",
+    "sesame": "Sjeme sezama",
+    "sulphites": "Sulfiti",
+    "lupin": "Lupina"
+  },
+  "tag": {
+    "vegan": "Vegansko",
+    "vegetarian": "Vegetarijansko",
+    "gluten-free": "Bez glutena",
+    "spicy": "Ljuto",
+    "new": "Novo",
+    "signature": "Specijalitet kuće"
+  }
+}

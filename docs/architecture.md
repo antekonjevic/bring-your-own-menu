@@ -20,7 +20,7 @@ A browser-based editor that turns one bar's or restaurant's menu into a finished
 **In scope**
 
 - A guest menu: venue header (logo, name, tagline, address, hours, Wi-Fi, phone), sections with a sticky nav, items with one or more prices and an optional photo, the 14 EU allergens and diet tags as icons with a legend, sold-out items, footer notes, and a "temporarily unavailable" screen.
-- Any number of languages, translated by hand, each on its own page (`/`, `/hr/`, `/de/`). A first visit picks the guest's browser language if the venue has it.
+- Up to 12 languages (`LIMITS` in `src/core/schema.ts`), translated by hand, each on its own page (`/`, `/hr/`, `/de/`). A first visit picks the guest's browser language if the venue has it.
 - Styling from fixed lists: layouts, presets, brand colours, a heading and a body font, and a few detail settings ([Design reference](design.md)).
 - An editor: forms for everything, import from an earlier export, a `menu.json` or a CSV, photos resized in the browser, a live preview, validation as you type, a draft saved in the browser, export to a finished website, and a QR code.
 - Owner guides in `docs/`, and demo menus in `examples/`.
@@ -46,7 +46,7 @@ A browser-based editor that turns one bar's or restaurant's menu into a finished
 | Pre-render | Vue's server renderer, in the browser | `src/site/render.ts`; no meta-framework |
 | Styling | Plain CSS with custom properties | A preset is a set of variable values |
 | Schema | Zod, defined once | Gives the TypeScript types, validation in the editor and at export, and the published [JSON Schema](../schema/menu.schema.json) |
-| Editor state | Vue reactivity, IndexedDB for the draft | One screen, one document. No store, no router |
+| Editor state | Vue reactivity, IndexedDB for the draft | One screen, one document, edited in one tab at a time. No store, no router |
 | Zip | fflate | Editor (write, read) and the command line (read) |
 | QR code | qrcode-generator | Editor only |
 | Tests | Vitest and Playwright | See [Testing](testing.md) |
@@ -100,7 +100,7 @@ All of it runs in the owner's browser when they click **Export website**.
 
 There is no deploy. The owner uploads the file to their host ([Putting your menu online](hosting.md)).
 
-Importing treats every zip as untrusted, since it may come from anywhere: no paths outside the zip, only `menu.json` and image files under `assets/` besides the generated files it skips, images checked against their type, SVGs refused if they carry anything active, size limits.
+Importing treats every zip as untrusted, since it may come from anywhere: no paths outside the zip, only `menu.json` and image files under `assets/` besides the generated files it skips, images checked against their type, size limits. SVGs go through `src/core/svg.ts`, the same check as a logo chosen in the editor: only known drawing elements, attributes and style values stay, other harmless content (such as a drawing program's own data) is taken out, and a file with a script or a link to another site is refused.
 
 ## The project's own site
 
@@ -120,7 +120,7 @@ Importing treats every zip as untrusted, since it may come from anywhere: no pat
 |------|-------|
 | The page | Pre-rendered HTML for their language |
 | One stylesheet | Base, the layouts the menu uses, the theme variables |
-| One small script | Sticky-nav highlight; on a first visit to `/`, the switch to the guest's browser language |
+| One small script | Sticky-nav highlight; on a first visit to `/`, the switch to the guest's browser language. A guest who picks a language keeps it: the links between languages ask the browser to send the referrer within the site, whatever the host's own setting, and nothing is stored |
 | Up to two fonts | Latin and Latin Extended subsets |
 | Logo and photos | Photos lazy-loaded with reserved space |
 

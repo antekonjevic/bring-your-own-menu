@@ -3,7 +3,9 @@ import { computed, ref, watchEffect } from 'vue';
 import { languageName } from '../../core/format';
 import type { Menu } from '../../core/schema';
 import { draft, errorsFor } from '../draft';
-import { collapseToSingleLanguage, removeLanguage } from '../lib/slots';
+import { ask } from '../dialog';
+import { collapseToSingleLanguage, countMissingDefault, countTexts, removeLanguage, setDefaultLanguage } from '../lib/slots';
+import EnglishLabels from './EnglishLabels.vue';
 import ImageField from './ImageField.vue';
 import LocalField from './LocalField.vue';
 import TextField from './TextField.vue';
@@ -27,7 +29,24 @@ function addLanguage(code: string) {
   newLang.value = '';
   otherLang.value = '';
 }
-function dropLanguage(lang: string) {
+function makeDefault(lang: string) {
+  setDefaultLanguage(doc.value, lang);
+  draft.editLang = lang;
+}
+const missingDefault = computed(() => countMissingDefault(doc.value));
+async function dropLanguage(lang: string) {
+  const count = countTexts(doc.value, lang);
+  if (count) {
+    const answer = await ask(
+      `Remove ${languageName(lang)}?`,
+      `${count} text${count === 1 ? '' : 's'} in ${languageName(lang)} will be deleted. This cannot be undone.`,
+      [
+        { label: 'Cancel', value: 'cancel' },
+        { label: `Remove ${languageName(lang)}`, value: 'remove', primary: true },
+      ],
+    );
+    if (answer !== 'remove') return;
+  }
   removeLanguage(doc.value, lang);
   collapseToSingleLanguage(doc.value);
   if (draft.editLang === lang) draft.editLang = doc.value.settings.defaultLanguage;
@@ -89,7 +108,7 @@ const currencyIsCustom = computed(() => !CURRENCIES.includes(doc.value.settings.
       <ul class="lang-list">
         <li v-for="lang in doc.settings.languages" :key="lang">
           <label class="radio">
-            <input v-model="doc.settings.defaultLanguage" type="radio" name="default-lang" :value="lang" />
+            <input type="radio" name="default-lang" :value="lang" :checked="lang === doc.settings.defaultLanguage" @change="makeDefault(lang)" />
             {{ languageName(lang) }} <span class="muted">({{ lang }})</span>
             <span v-if="lang === doc.settings.defaultLanguage" class="pill">Default</span>
           </label>
@@ -104,7 +123,13 @@ const currencyIsCustom = computed(() => !CURRENCIES.includes(doc.value.settings.
           </button>
         </li>
       </ul>
+      <EnglishLabels />
       <p class="field__hint">The default language is shown at the main address, and wherever a translation is missing.</p>
+      <p v-if="missingDefault" class="notice notice--warn">
+        {{ missingDefault }} text{{ missingDefault === 1 ? ' has' : 's have' }} no {{ languageName(doc.settings.defaultLanguage) }} version yet.
+        Nothing was deleted: until you add one, guests see the text in another language. Names and titles are needed
+        before you can export. You can fill them in here and under Translations.
+      </p>
       <div class="field-row">
         <div class="field">
           <label for="add-lang" class="field__label">Add a language</label>

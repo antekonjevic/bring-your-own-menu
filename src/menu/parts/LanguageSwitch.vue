@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // Up to a few languages: a row of pills with the codes. More than that: a
 // dropdown with the full names, built on <details> so it works without
-// JavaScript and the links are still plain links.
+// JavaScript and the links are still plain links. The referrerpolicy makes the
+// browser tell the next page it was opened from this site even when the host
+// turns that off: it is how guest.js knows the language was chosen.
 import { computed } from 'vue';
 import type { MenuView } from '../view';
 
@@ -25,6 +27,7 @@ const current = computed(() => props.view.languages.find((l) => l.current));
         <li v-for="language in view.languages" :key="language.code">
           <a
             :href="language.href"
+            referrerpolicy="same-origin"
             :hreflang="language.code"
             :lang="language.code"
             :aria-current="language.current ? 'page' : undefined"
@@ -36,10 +39,11 @@ const current = computed(() => props.view.languages.find((l) => l.current));
       <li v-for="language in view.languages" :key="language.code">
         <a
           :href="language.href"
+          referrerpolicy="same-origin"
           :hreflang="language.code"
           :lang="language.code"
           :aria-current="language.current ? 'page' : undefined"
-        ><span aria-hidden="true">{{ language.code.toUpperCase() }}</span><span class="vh">{{ language.name }}</span></a>
+        ><span>{{ language.code.toUpperCase() }}</span><span class="vh">{{ ` ${language.name}` }}</span></a>
       </li>
     </ul>
   </nav>

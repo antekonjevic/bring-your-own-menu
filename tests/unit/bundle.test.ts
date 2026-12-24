@@ -1,4 +1,4 @@
-import { strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { BundleError, readBundle, writeZip } from '../../src/core/bundle';
 import { validateMenu } from '../../src/core/validate';
@@ -33,6 +33,13 @@ describe('bundles', () => {
   it('refuses SVG files with scripts', () => {
     fails({ 'menu.json': json(minimal()), 'assets/logo.svg': strToU8('<svg><script>alert(1)</script></svg>') }, /contains a script/);
     fails({ 'menu.json': json(minimal()), 'assets/logo.svg': strToU8('<svg onload="alert(1)"></svg>') }, /event handlers/);
+  });
+  it('refuses a zip with a damaged file instead of opening it with a wrong price', () => {
+    const zip = zipSync({ 'menu.json': strToU8(JSON.stringify(minimal())) }, { level: 0 });
+    const at = strFromU8(zip, true).indexOf('"amount":') + 9;
+    expect(readBundle(zip).menu).toEqual(minimal());
+    zip[at] = zip[at]! ^ 1;
+    expect(() => readBundle(zip)).toThrowError(/damaged/);
   });
   it('explains a missing or broken menu.json', () => {
     fails({ 'assets/a.png': PNG }, /has no menu.json/);

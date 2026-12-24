@@ -24,7 +24,7 @@ Something not working? → [Troubleshooting](docs/troubleshooting.md)
 ## What you get
 
 - Three layouts (a text list, rows with small photos, cards with large photos) and four ready-made styles, plus your logo, brand colour and fonts
-- Any number of languages, each on its own page; guests get their own language automatically on their first visit
+- Up to 12 languages, each on its own page; guests get their own language automatically on their first visit. The allergen names and other words the app adds are ready in 23 languages; in any other language they stay in English, and the editor tells you so
 - Several prices per item (glass and bottle, small and large), the 14 EU allergens and diet tags as icons with a legend
 - Sold-out items, and a "temporarily unavailable" screen for seasonal closures, so the QR code always lands on a real page
 - Fast on bad phone connections: the page is plain HTML with no framework, photos load lazily, and it works with JavaScript off

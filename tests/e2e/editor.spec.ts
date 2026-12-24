@@ -323,12 +323,12 @@ test('the owner types the address: no QR code before it, and it never points at 
   await expect(page.getByText("Type your menu's address above to get its QR code.")).toBeVisible();
 
   await page.getByLabel("Your menu's address").fill('bar luna');
-  await expect(page.getByText('This is not a web address.')).toBeVisible();
+  await expect(page.getByText('A web address has no spaces.')).toBeVisible();
   await expect(page.getByLabel("Your menu's address")).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('.qr')).toHaveCount(0);
 
   await page.getByLabel("Your menu's address").fill('https://Bar-Luna.example/menu/');
-  await expect(page.getByText('This is not a web address.')).toHaveCount(0);
+  await expect(page.getByText('A web address has no spaces.')).toHaveCount(0);
   // A valid address is not marked as an error (the CSS paints any aria-invalid red).
   await expect(page.getByLabel("Your menu's address")).not.toHaveAttribute('aria-invalid');
   await expect(page.getByRole('img', { name: 'QR code for https://bar-luna.example/menu/' })).toBeVisible();

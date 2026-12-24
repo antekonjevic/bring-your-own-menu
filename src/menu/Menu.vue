@@ -23,7 +23,7 @@ for (const [path, component] of Object.entries(modules)) {
     <svg class="sprite" aria-hidden="true" focusable="false" v-html="view.sprite" />
     <PausedScreen v-if="view.paused" :view="view" />
     <template v-else>
-      <a class="skip" href="#main">{{ view.labels.skipToMenu }}</a>
+      <a class="skip" href="#main" v-bind="view.labelAttrs">{{ view.labels.skipToMenu }}</a>
       <MenuHeader :view="view" />
       <SectionNav v-if="view.sections.length > 1" :view="view" />
       <main id="main" class="main" tabindex="-1">
@@ -35,14 +35,14 @@ for (const [path, component] of Object.entries(modules)) {
           :data-layout="section.layout"
           :aria-labelledby="`${section.anchor}-title`"
         >
-          <h2 :id="`${section.anchor}-title`" class="section__title">{{ section.title }}</h2>
-          <p v-if="section.description" class="section__desc">{{ section.description }}</p>
+          <h2 :id="`${section.anchor}-title`" class="section__title" v-bind="section.titleAttrs">{{ section.title }}</h2>
+          <p v-if="section.description" class="section__desc" v-bind="section.descriptionAttrs">{{ section.description }}</p>
           <component :is="layoutComponents[section.layout]" :section="section" :view="view" />
         </section>
       </main>
       <Legend v-if="view.legend.length" :view="view" />
       <footer v-if="view.footer" class="foot">
-        <p>{{ view.footer }}</p>
+        <p v-bind="view.footerAttrs">{{ view.footer }}</p>
       </footer>
     </template>
   </div>

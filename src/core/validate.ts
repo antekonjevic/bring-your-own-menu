@@ -2,6 +2,7 @@
 // Used by the editor (next to each field and on import) and by `npm run render`.
 
 import type { z } from 'zod';
+import { languageName } from './format';
 import { migrate } from './migrate';
 import { type Menu, menuSchema, referencedAssets } from './schema';
 
@@ -92,6 +93,9 @@ const FIELD_WORDS: Record<string, string> = {
   id: 'id',
 };
 
+/** Fields that can hold a text per language. */
+const LOCAL_TEXT = /^(name|title|tagline|description|footer|label|hours|address)$/;
+
 function textOf(value: unknown): string | undefined {
   if (typeof value === 'string') return value;
   if (value && typeof value === 'object') {
@@ -129,7 +133,7 @@ export function describePath(path: PathSegment[], doc: unknown): string {
         parts.push(`number ${n}`);
       }
     } else if (segment !== 'sections' && segment !== 'items' && segment !== 'prices') {
-      if (parentKey !== undefined && /^(name|title|tagline|description|footer|label|hours|address)$/.test(String(parentKey)) && typeof node === 'object') {
+      if (parentKey !== undefined && LOCAL_TEXT.test(String(parentKey)) && typeof node === 'object') {
         parts[parts.length - 1] += ` (${segment})`;
       } else {
         parts.push(FIELD_WORDS[segment] ?? `"${segment}"`);
@@ -144,7 +148,18 @@ export function describePath(path: PathSegment[], doc: unknown): string {
 }
 
 function problem(path: PathSegment[], message: string, doc: unknown): Problem {
-  return { path, key: path.join('.'), where: describePath(path, doc), message };
+  const key = path.join('.');
+  const { languages, defaultLanguage } = (doc as Menu).settings ?? {};
+  if (message.startsWith('is too long (') && Array.isArray(languages) && languages.length > 1) {
+    // The language goes into the message, which is also shown next to the field.
+    const last = String(path.at(-1));
+    const translated = LOCAL_TEXT.test(String(path.at(-2)));
+    if (translated || LOCAL_TEXT.test(last)) {
+      const inLanguage = `is too long in ${languageName(translated ? last : defaultLanguage)} (`;
+      return { path, key, where: describePath(translated ? path.slice(0, -1) : path, doc), message: message.replace('is too long (', inLanguage) };
+    }
+  }
+  return { path, key, where: describePath(path, doc), message };
 }
 
 /**

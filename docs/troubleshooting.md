@@ -43,9 +43,11 @@ The code holds exactly the address shown under **Export & QR → Address in the 
 
 ## The editor
 
-- **My draft is gone**: drafts live in one browser on one device. A different browser, a private window or clearing browser data starts empty. Use **Open… → Import a file** and pick your last `menu-site.zip` to continue from it. If you no longer have the file, download the menu's folder from your web hosting, zip it and import that.
+- **My draft is gone**: drafts live in one browser on one device. A different browser, a private window or clearing browser data starts empty, and a browser can clear a draft that has not been opened for a while. Use **Open… → Import a file** and pick your last `menu-site.zip` to continue from it. If you no longer have the file, download the menu's folder from your web hosting, zip it and import that.
 - **A photo will not upload**: phones sometimes save photos as HEIC, which some browsers cannot read. Export or share the photo as JPEG and try again.
-- **"Could not save in this browser"**: the browser refuses to store the draft (common in private windows). Use a normal window, and export before closing.
+- **"Could not save in this browser"** or **"Not saved in this browser"**: the browser refuses to store the draft (common in private windows, or when the device is full). Export before closing, then use a normal window or free some space.
+- **"Your menu is open in another tab"**: the editor works in one tab at a time, so that two tabs cannot overwrite each other. Go back to the other tab, or choose **Continue here**.
+- **"Which version do you want to keep?"**: two tabs had different changes, and one could not save in time. Choose the version to keep; the other one is dropped.
 
 ## Still stuck?
 

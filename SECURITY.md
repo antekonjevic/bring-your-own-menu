@@ -10,7 +10,7 @@ Include what an attacker could do, and the steps or an exported zip that shows i
 
 Every website exported from this project is static: there is no server, database or login, and each owner hosts their own. The main risks are therefore in what the editor and the guest page do with a menu, for example:
 
-- a menu whose content runs script in a guest's browser (through text, an SVG, a font or a file name),
+- a menu whose content runs script in a guest's browser (through text, an SVG, a font or a file name). SVG logos are checked against a list of what is allowed, in `src/core/svg.ts`,
 - a zip that, when imported into the editor, runs script there, or makes `npm run render` read or write files outside its output folder,
 - anything in an exported website that contacts another site, or weakens its own Content Security Policy.
 

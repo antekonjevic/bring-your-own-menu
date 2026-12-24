@@ -30,6 +30,8 @@ const view = computed<MenuView | null>(() => {
   if (!m) return null;
   try {
     const lang = m.menu.settings.languages.includes(m.lang) ? m.lang : m.menu.settings.defaultLanguage;
+    // A price that is still empty or half-typed has no amount to show yet.
+    for (const s of m.menu.sections) for (const i of s.items) i.prices = i.prices.filter((p) => Number.isFinite(p.amount));
     lastGood = createView(m.menu, {
       lang,
       assetUrl: (path) => m.assets[path] ?? '',
